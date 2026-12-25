@@ -13,16 +13,24 @@
     <main>
 
         <Section data-zone="controls">
-
             <div class="cover">
-                <!-- <img src="src/img/f1.webp" alt="" hidden> -->
-                <div aria-hidden="true">champloo</div>
+                <div>champloo</div>
+                <img alt="">
             </div>
-
         </Section>
 
         <aside>
-            <p>champloo</p>
+            <header>
+                <span class="logo">champloo</span>
+
+                <div class="util">
+                    <label class="btn" data-nav tabindex="0">
+                        Folder
+                        <input id="folder-input" type="file" webkitdirectory multiple accept="audio/*,image/*" hidden />
+                    </label>
+                    <button type="button" id="mode-toggle" data-nav>TV</button>
+                </div>
+            </header>
         </aside>
     </main>
 
