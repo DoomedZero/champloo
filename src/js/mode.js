@@ -1,25 +1,29 @@
-const params = new URLSearchParams(location.search);
-const STORAGE_KEY = 'champloo_mode_override';
+(() => {
+    const KEY = 'champloo_mode';
+    const params = new URLSearchParams(location.search);
+    const param = params.get('mode');
 
-if (params.has('reset')) {
-    localStorage.removeItem(STORAGE_KEY);
-}
+    let mode;
+    if (param === 'reset' || params.has('reset')) {
+        localStorage.removeItem(KEY);
+        mode = 'desktop';
+    } else if (param === 'tv' || params.has('tv')) {
+        mode = 'tv';
+        localStorage.setItem(KEY, 'tv');
+    } else if (param === 'desktop' || params.has('desktop')) {
+        mode = 'desktop';
+        localStorage.setItem(KEY, 'desktop');
+    } else {
+        mode = localStorage.getItem(KEY) || 'desktop';
+    }
 
-let mode = null;
-if (params.has('tv') || params.get('mode') === 'tv') {
-    mode = 'tv';
-    localStorage.setItem(STORAGE_KEY, 'tv');
-} else if (params.has('desktop') || params.get('mode') === 'desktop') {
-    mode = 'desktop';
-    localStorage.setItem(STORAGE_KEY, 'desktop');
-} else {
-    mode = localStorage.getItem(STORAGE_KEY);
-}
+    const apply = () => {
+        document.body.dataset.mode = mode;
+    };
 
-if (!mode) {
-    const isTvViewport = matchMedia('(pointer: coarse) and (hover: none)').matches
-        && Math.max(screen.width, screen.height) >= 1280;
-    mode = isTvViewport ? 'tv' : 'desktop';
-}
-
-document.body.dataset.mode = mode;
+    if (document.body) {
+        apply();
+    } else {
+        document.addEventListener('DOMContentLoaded', apply, { once: true });
+    }
+})();

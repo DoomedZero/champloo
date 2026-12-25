@@ -40,7 +40,6 @@ main {
 body[data-mode="tv"] main {
     padding: 4vh 5vw;
     gap: 4vw;
-    border: 20px solid #ac1919;
 }
 
 section {
