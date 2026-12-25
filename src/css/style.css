@@ -6,9 +6,17 @@
     --line: rgba(232, 230, 227, 0.12);
 }
 
+:root[data-theme="light"] {
+    --bg: #e8e6e3;
+    --surface: rgb(193, 193, 226);
+    --ink: #0d0d0f;
+    --ink-muted: #32312f;
+    --line: rgba(48, 48, 48, 0.12);
+}
+
 * {
     margin: 0px;
-    padding: 0px;
+    padding: 0px;   
     box-sizing: border-box;
 }
 
@@ -61,7 +69,7 @@ img {
     display: grid;
     place-items: center;
     color: var(--ink-muted);
-    background: radial-gradient(circle at 30% 25%, #23222a, var(--surface) 70%);
+    background: radial-gradient(circle at 30% 25%, #7668c5, var(--surface) 70%);
     letter-spacing: 0.14em;
 }
 
