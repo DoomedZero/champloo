@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>champloo</title>
+
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+
+
     <link rel="stylesheet" href="src/css/style.css">
 </head>
 
@@ -36,19 +43,21 @@
 
         <aside>
             <header>
-                <span class="logo">champloo</span>
+                <span class="album">champloo</span>
 
                 <div class="util">
                     <label class="btn" data-nav tabindex="0">
                         Folder
                         <input id="folder-input" type="file" webkitdirectory multiple accept="audio/*,image/*" hidden />
                     </label>
+                    <button type="button" id="theme-toggle" data-nav></button>
                     <button type="button" id="mode-toggle" data-nav>TV</button>
                 </div>
             </header>
         </aside>
     </main>
 
+    <script src="src/js/theme.js"></script>
 </body>
 
 </html>
