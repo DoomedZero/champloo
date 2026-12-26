@@ -20,18 +20,12 @@ const state = {
     isPlaying: false
 };
 
-let currentCoverUrl = null;
-
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
-const PREFERRED_COVER = /^(cover|folder|front|artwork)\./i;
+let coverUrl = null;
 
-const pickFolderCover = (fileList) => {
-    const files = Array.from(fileList ?? []);
-    const images = files.filter((file) => IMAGE_EXT.test(file.name));
-    if (!images.length) return null;
-
-    const chosen = images.find((file) => PREFERRED_COVER.test(file.name)) ?? images[0];
-    return URL.createObjectURL(chosen);
+const getCoverUrl = (files) => {
+    const img = files.find((file) => IMAGE_EXT.test(file.name));
+    return img ? URL.createObjectURL(img) : null;
 };
 
 const formatIndex = (index) => String(index + 1).padStart(2, '0');
@@ -107,12 +101,8 @@ folderInput.addEventListener('change', (e) => {
 
     const files = Array.from(e.target.files ?? []);
 
-    if (currentCoverUrl) {
-        URL.revokeObjectURL(currentCoverUrl);
-        currentCoverUrl = null;
-    }
-
-    currentCoverUrl = pickFolderCover(files);
+    if (coverUrl) URL.revokeObjectURL(coverUrl);
+    coverUrl = getCoverUrl(files);
 
     const audioFiles = getAudioFiles(files);
     state.tracks = audioFiles.map((file) => {
@@ -121,7 +111,7 @@ folderInput.addEventListener('change', (e) => {
             file,
             artist,
             title,
-            coverUrl: currentCoverUrl,
+            coverUrl
         };
     });
 
@@ -131,6 +121,7 @@ folderInput.addEventListener('change', (e) => {
 });
 
 const setCover = (url) => {
+    if (!url) coverImg.hidden = true;
     coverImg.src = url;
     coverImg.hidden = false;
 };
@@ -139,17 +130,16 @@ const renderNowPlaying = () => {
     const track = state.tracks[state.currentIndex];
 
     if (!track) {
-        if (trackTitle) trackTitle.textContent = 'No track selected';
-        if (trackArtist) trackArtist.textContent = 'Select a folder';
-        if (coverImg) {
-            coverImg.hidden = true;
-            coverImg.removeAttribute('src');
-        }
+        trackTitle.textContent = 'No track selected';
+        trackArtist.textContent = 'Select a folder';
+        coverImg.hidden = true;
+        coverImg.removeAttribute('src');
         return;
     }
 
-    if (trackTitle) trackTitle.textContent = track.title;
-    if (trackArtist) trackArtist.textContent = track.artist || '';
+    trackTitle.textContent = track.title;
+    coverFallback.textContent = track.title;
+    trackArtist.textContent = track.artist || '';
     setCover(track.coverUrl);
 };
 
