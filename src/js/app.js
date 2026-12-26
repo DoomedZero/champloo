@@ -20,6 +20,20 @@ const state = {
     isPlaying: false
 };
 
+let currentCoverUrl = null;
+
+const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
+const PREFERRED_COVER = /^(cover|folder|front|artwork)\./i;
+
+const pickFolderCover = (fileList) => {
+    const files = Array.from(fileList ?? []);
+    const images = files.filter((file) => IMAGE_EXT.test(file.name));
+    if (!images.length) return null;
+
+    const chosen = images.find((file) => PREFERRED_COVER.test(file.name)) ?? images[0];
+    return URL.createObjectURL(chosen);
+};
+
 const formatIndex = (index) => String(index + 1).padStart(2, '0');
 
 const parseTrackMeta = (filename) => {
@@ -91,11 +105,24 @@ const renderQueue = () => {
 
 folderInput.addEventListener('change', (e) => {
 
-    const files = getAudioFiles(e.target.files || []);
+    const files = Array.from(e.target.files ?? []);
 
-    state.tracks = files.map((file) => {
+    if (currentCoverUrl) {
+        URL.revokeObjectURL(currentCoverUrl);
+        currentCoverUrl = null;
+    }
+
+    currentCoverUrl = pickFolderCover(files);
+
+    const audioFiles = getAudioFiles(files);
+    state.tracks = audioFiles.map((file) => {
         const { artist, title } = parseTrackMeta(file.name);
-        return { file, artist, title };
+        return {
+            file,
+            artist,
+            title,
+            coverUrl: currentCoverUrl,
+        };
     });
 
     state.currentIndex = state.tracks.length ? 0 : -1;
@@ -120,8 +147,8 @@ const renderNowPlaying = () => {
     if (trackArtist) trackArtist.textContent = track.artist || '';
 
     if (coverImg) {
-        if (track.coverUrl) {
-            coverImg.src = track.coverUrl;
+        if (currentCoverUrl) {
+            coverImg.src = currentCoverUrl;
             coverImg.alt = track.title;
             coverImg.hidden = false;
         } else {
