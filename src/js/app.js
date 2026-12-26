@@ -9,9 +9,11 @@ const trackArtist = document.getElementById('track-artist');
 
 const scrubber = document.getElementById('scrubber');
 
-const prevBtn = document.querySelector('[data-action="prev"]');
-const toggleBtn = document.querySelector('[data-action="toggle"]');
-const nextBtn = document.querySelector('[data-action="next"]');
+const audio = new Audio();
+const transportEl = document.querySelector('.transport');
+const prevBtn = transportEl?.querySelector('[data-action="prev"]');
+const toggleBtn = transportEl?.querySelector('[data-action="toggle"]');
+const nextBtn = transportEl?.querySelector('[data-action="next"]');
 
 const AUDIO_EXT = /\.(mp3|flac|wav|m4a|aac|ogg|opus|webm)$/i;
 const state = {
@@ -81,13 +83,14 @@ const renderQueue = () => {
 
         const status = document.createElement('span');
         status.className = 'track-status';
-        status.textContent = isPlaying ? 'Playing' : isActive ? 'Ready' : '';
+        status.textContent = isPlaying ? 'Playing' : isActive ? '' : '';
 
         btn.append(num, name, status);
         btn.addEventListener('click', () => {
             state.currentIndex = index;
             renderQueue();
             renderNowPlaying();
+            loadTrack(index, true);
         });
 
         li.appendChild(btn);
@@ -144,3 +147,89 @@ const renderNowPlaying = () => {
 };
 
 renderNowPlaying();
+
+let currentAudioUrl = null;
+
+const updateToggleButton = () => {
+    toggleBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
+    toggleBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
+};
+
+const loadTrack = (index, autoplay = false) => {
+    if (index < 0 || index >= state.tracks.length) return;
+
+    state.currentIndex = index;
+    const track = state.tracks[index];
+
+    if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+    }
+    currentAudioUrl = URL.createObjectURL(track.file);
+    audio.src = currentAudioUrl;
+
+    renderQueue();
+    renderNowPlaying();
+
+    if (autoplay) {
+        audio.play().catch(() => {
+            state.isPlaying = false;
+            updateToggleButton();
+        });
+    } else {
+        state.isPlaying = false;
+        updateToggleButton();
+    }
+};
+
+function togglePlay() {
+    if (!state.tracks.length) return;
+
+    if (!audio.src) {
+        loadTrack(state.currentIndex >= 0 ? state.currentIndex : 0, true);
+        return;
+    }
+
+    if (audio.paused) {
+        audio.play().catch(() => { });
+    } else {
+        audio.pause();
+    }
+};
+
+function playNext() {
+    if (!state.tracks.length) return;
+    loadTrack((state.currentIndex + 1) % state.tracks.length, true);
+};
+
+function playPrev() {
+    if (!state.tracks.length) return;
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+    }
+    loadTrack((state.currentIndex - 1 + state.tracks.length) % state.tracks.length, true);
+};
+
+transportEl?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    if (action === 'toggle') togglePlay();
+    else if (action === 'next') playNext();
+    else if (action === 'prev') playPrev();
+});
+
+audio.addEventListener('play', () => {
+    state.isPlaying = true;
+    renderQueue();
+    updateToggleButton();
+});
+
+audio.addEventListener('pause', () => {
+    state.isPlaying = false;
+    renderQueue();
+    updateToggleButton();
+});
+
+audio.addEventListener('ended', playNext);
