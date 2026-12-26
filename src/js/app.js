@@ -79,6 +79,7 @@ const renderQueue = () => {
         btn.addEventListener('click', () => {
             state.currentIndex = index;
             renderQueue();
+            renderNowPlaying();
         });
 
         li.appendChild(btn);
@@ -99,4 +100,35 @@ folderInput.addEventListener('change', (e) => {
 
     state.currentIndex = state.tracks.length ? 0 : -1;
     renderQueue();
+    renderNowPlaying();
 });
+
+const renderNowPlaying = () => {
+    const track = state.tracks[state.currentIndex];
+
+    if (!track) {
+        if (trackTitle) trackTitle.textContent = 'No track selected';
+        if (trackArtist) trackArtist.textContent = '';
+        if (coverImg) {
+            coverImg.hidden = true;
+            coverImg.removeAttribute('src');
+        }
+        return;
+    }
+
+    if (trackTitle) trackTitle.textContent = track.title;
+    if (trackArtist) trackArtist.textContent = track.artist || '';
+
+    if (coverImg) {
+        if (track.coverUrl) {
+            coverImg.src = track.coverUrl;
+            coverImg.alt = track.title;
+            coverImg.hidden = false;
+        } else {
+            coverImg.hidden = true;
+            coverImg.removeAttribute('src');
+        }
+    }
+};
+
+renderNowPlaying();
