@@ -233,3 +233,22 @@ audio.addEventListener('pause', () => {
 });
 
 audio.addEventListener('ended', playNext);
+
+let isScrubbing = false;
+
+const setScrubberProgress = (ratio) => {
+    if (!scrubber) return;
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+    const pct = (clamped * 100).toFixed(2);
+    scrubber.style.setProperty('--progress', `${pct}%`);
+    scrubber.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+};
+
+audio.addEventListener('timeupdate', () => {
+    if (isScrubbing || !audio.duration) return;
+    setScrubberProgress(audio.currentTime / audio.duration);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+    setScrubberProgress(0);
+});
