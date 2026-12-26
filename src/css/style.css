@@ -148,3 +148,8 @@ button,
     width: 100px;
     text-align: center;
 }
+
+#cover-fallback[hidden],
+#cover-img[hidden] {
+    display: none !important;
+}

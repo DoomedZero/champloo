@@ -130,12 +130,17 @@ folderInput.addEventListener('change', (e) => {
     renderNowPlaying();
 });
 
+const setCover = (url) => {
+    coverImg.src = url;
+    coverImg.hidden = false;
+};
+
 const renderNowPlaying = () => {
     const track = state.tracks[state.currentIndex];
 
     if (!track) {
         if (trackTitle) trackTitle.textContent = 'No track selected';
-        if (trackArtist) trackArtist.textContent = '';
+        if (trackArtist) trackArtist.textContent = 'Select a folder';
         if (coverImg) {
             coverImg.hidden = true;
             coverImg.removeAttribute('src');
@@ -145,17 +150,7 @@ const renderNowPlaying = () => {
 
     if (trackTitle) trackTitle.textContent = track.title;
     if (trackArtist) trackArtist.textContent = track.artist || '';
-
-    if (coverImg) {
-        if (currentCoverUrl) {
-            coverImg.src = currentCoverUrl;
-            coverImg.alt = track.title;
-            coverImg.hidden = false;
-        } else {
-            coverImg.hidden = true;
-            coverImg.removeAttribute('src');
-        }
-    }
+    setCover(track.coverUrl);
 };
 
 renderNowPlaying();
