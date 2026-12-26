@@ -8,3 +8,9 @@
 - Playlist?
 
 - No dependency, Ultra Fast loading and playing
+
+- A data thing (RelationalDB IndexDB ??) is required to make UI based operation look better
+Modal Soul/001_Nujabes-Feather -> Nujabes, Modal Soul, Feather, 01
+
+- YT Music / Spotify / Apple Music has "algorithm" which is the only algorithms I would like to use
+A solution for "NEW MUSIC DISCOVERY" is needed...
