@@ -149,6 +149,65 @@ button,
     text-align: center;
 }
 
+.queue {
+    list-style: none;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.track-btn {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 15px 12px;
+    color: var(--ink-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.track-btn:hover {
+    background: rgba(232, 230, 227, 0.03);
+    color: var(--ink);
+    outline: none;
+}
+
+.track-num {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.65;
+}
+
+.track-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.track-status {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+.track-btn.is-active {
+    color: var(--ink);
+    background: rgba(232, 230, 227, 0.04);
+}
+
+.track-btn.is-active .track-num {
+    opacity: 1;
+}
+
+.track-btn.is-playing .track-status {
+    color: var(--ink);
+}
+
 #cover-fallback[hidden],
 #cover-img[hidden] {
     display: none !important;
