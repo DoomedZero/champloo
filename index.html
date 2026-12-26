@@ -12,30 +12,30 @@
     </script>
 
     <link rel="stylesheet" href="src/css/style.css">
+    <link rel="stylesheet" href="test.css">
 </head>
 
 <body>
 
     <main>
 
-        <section data-zone="controls">
+        <section>
             <div class="cover">
-                <div>champloo</div>
-                <img alt="">
+                <div id="cover-fallback">champloo</div>
+                <img id="cover-img" alt="">
             </div>
 
             <div class="meta">
-                <h1 class="track-title">Battlecry</h1>
-                <p class="track-artist">Nujabes & Shing02</p>
+                <h1 id="track-title" class="track-title">Battlecry</h1>
+                <p id="track-artist" class="track-artist">Nujabes & Shing02</p>
             </div>
 
-            <div class="scrubber" role="slider" tabindex="0" data-nav aria-label="Seek position" aria-valuemin="0"
-                aria-valuemax="100" aria-valuenow="0"></div>
+            <div class="scrubber" role="slider" id="scrubber"></div>
 
             <div class="transport">
-                <button type="button" data-nav data-action="prev" aria-label="Previous track">Prev</button>
-                <button type="button" data-nav data-action="toggle" aria-label="Play or pause">Play</button>
-                <button type="button" data-nav data-action="next" aria-label="Next track">Next</button>
+                <button type="button" data-action="prev" aria-label="Previous track">Prev</button>
+                <button type="button" data-action="toggle" aria-label="Play or pause">Play</button>
+                <button type="button" data-action="next" aria-label="Next track">Next</button>
             </div>
 
         </section>
@@ -45,18 +45,22 @@
                 <span class="album">champloo</span>
 
                 <div class="util">
-                    <label class="btn" data-nav tabindex="0">
+                    <label class="btn" id="folder-btn">
                         Folder
-                        <input id="folder-input" type="file" webkitdirectory multiple accept="audio/*,image/*" hidden />
+                        <input id="folder-input" type="file" webkitdirectory hidden>
                     </label>
-                    <button type="button" id="theme-toggle" data-nav></button>
+                    <button type="button" id="theme-toggle"></button>
                 </div>
             </header>
+
+            <ul class="queue" id="queue"></ul>
+
         </aside>
     </main>
 
     <script src="src/js/theme.js"></script>
     <script src="src/js/mode.js"></script>
+    <script src="src/js/app.js"></script>
 </body>
 
 </html>
