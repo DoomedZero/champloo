@@ -22,3 +22,5 @@
 
 3. The songs inside the Album/Folder must be indexed(01...n)
     13. 02 comes before 10 using localeComparison sort
+
+4. Click a button and spam space!!

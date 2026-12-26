@@ -249,3 +249,38 @@ audio.addEventListener('timeupdate', () => {
 audio.addEventListener('loadedmetadata', () => {
     setScrubberProgress(0);
 });
+
+const seekFromClientX = (clientX, commit = false) => {
+    const rect = scrubber.getBoundingClientRect();
+
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    setScrubberProgress(ratio);
+
+    if (commit && Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = ratio * audio.duration;
+    }
+};
+
+scrubber?.addEventListener('pointerdown', (e) => {
+    if (!state.tracks.length) return;
+    isScrubbing = true;
+    scrubber.setPointerCapture(e.pointerId);
+    seekFromClientX(e.clientX, false);
+});
+
+scrubber?.addEventListener('pointermove', (e) => {
+    if (!isScrubbing) return;
+    seekFromClientX(e.clientX, false);
+});
+
+const finishScrub = (e) => {
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    if (scrubber?.hasPointerCapture(e.pointerId)) {
+        scrubber.releasePointerCapture(e.pointerId);
+    }
+    seekFromClientX(e.clientX, true);
+};
+
+scrubber?.addEventListener('pointerup', finishScrub);
+scrubber?.addEventListener('pointercancel', finishScrub);
