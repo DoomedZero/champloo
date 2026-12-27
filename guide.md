@@ -30,11 +30,9 @@
 
 THE REAL GUIDE-
 
-1. get(URL)
+1. champloo.py
 
-2. champloo.py
-
-3. PATH A(No server)- Open the UI
+2. PATH A(No server)- Open the UI
    PATH B(Yes server) - Open the UI through server, do it with python
 
-4. Please your EARS!!
+3. Please your EARS!!
