@@ -135,8 +135,7 @@ header {
     gap: 8px;
 }
 
-button,
-.btn {
+button{
     background: transparent;
     color: var(--ink);
     border: 1px solid var(--line);

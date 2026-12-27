@@ -17,7 +17,7 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 .topbar {
@@ -37,15 +37,17 @@ body {
   display: flex;
   align-items: baseline;
   gap: 1rem;
+  font-weight: 500;
+  font-size: 24px;
 }
 
-.brand h1 {
+/* .brand h1 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: lowercase;
-}
+} */
 
 .meta {
   color: var(--muted);

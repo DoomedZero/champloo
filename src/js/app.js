@@ -2,8 +2,6 @@ const LIBRARY_BASE = new URL('/library/', window.location.origin);
 const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
 const SELECTED_ALBUM_KEY = 'champloo:selectedAlbum';
 
-const folderInput = document.getElementById('folder-input');
-
 const queue = document.getElementById('queue');
 
 const coverImg = document.getElementById('cover-img');
@@ -15,62 +13,20 @@ const scrubber = document.getElementById('scrubber');
 
 const audio = new Audio();
 const transportEl = document.querySelector('.transport');
-const prevBtn = transportEl?.querySelector('[data-action="prev"]');
 const toggleBtn = transportEl?.querySelector('[data-action="toggle"]');
-const nextBtn = transportEl?.querySelector('[data-action="next"]');
 
-const AUDIO_EXT = /\.(mp3|flac|wav|m4a|aac|ogg|opus|webm)$/i;
 const state = {
     tracks: [],
     currentIndex: -1,
     isPlaying: false
 };
 
-const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
-let coverUrl = null;
-let currentAudioUrl = null;
-let currentAudioIsBlob = false;
-
 const resolveLibraryUrl = (relPath) => {
     if (!relPath) return null;
     return new URL(String(relPath).replace(/^\/+/, ''), LIBRARY_BASE).href;
 };
 
-const revokeCurrentAudioUrl = () => {
-    if (currentAudioUrl && currentAudioIsBlob) {
-        URL.revokeObjectURL(currentAudioUrl);
-    }
-    currentAudioUrl = null;
-    currentAudioIsBlob = false;
-};
-
-const getCoverUrl = (files) => {
-    const img = files.find((file) => IMAGE_EXT.test(file.name));
-    return img ? URL.createObjectURL(img) : null;
-};
-
 const formatIndex = (index) => String(index + 1).padStart(2, '0');
-
-const parseTrackMeta = (filename) => {
-    const stem = filename.replace(/\.[^/.]+$/, '').trim();
-    const afterIndex = stem.slice(stem.indexOf('_') + 1);
-    const [rawArtists, ...titleParts] = afterIndex.split(' - ');
-
-    return {
-        artist: rawArtists
-            .split(',')
-            .map((a) => a.trim())
-            .filter(Boolean)
-            .join(', '),
-        title: titleParts.join(' - ').trim() || afterIndex,
-    };
-};
-
-const getAudioFiles = (filesList) => {
-    return [...filesList]
-        .filter((file) => file.type.startsWith('audio/') || AUDIO_EXT.test(file.name))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-};
 
 const renderQueue = () => {
     queue.innerHTML = '';
@@ -135,7 +91,7 @@ const renderNowPlaying = () => {
 
     if (!track) {
         trackTitle.textContent = 'No track selected';
-        trackArtist.textContent = 'Select a folder or album';
+        trackArtist.textContent = 'Pick an album from library';
         coverFallback.textContent = 'champloo';
         setCover(null);
         return;
@@ -156,22 +112,11 @@ const updateToggleButton = () => {
 const loadTrack = (index, autoplay = false) => {
     if (index < 0 || index >= state.tracks.length) return;
 
-    state.currentIndex = index;
     const track = state.tracks[index];
+    if (!track?.url) return;
 
-    revokeCurrentAudioUrl();
-
-    if (track.file) {
-        currentAudioUrl = URL.createObjectURL(track.file);
-        currentAudioIsBlob = true;
-    } else if (track.url) {
-        currentAudioUrl = track.url;
-        currentAudioIsBlob = false;
-    } else {
-        return;
-    }
-
-    audio.src = currentAudioUrl;
+    state.currentIndex = index;
+    audio.src = track.url;
     audio.load();
 
     renderQueue();
@@ -295,32 +240,6 @@ const finishScrub = (e) => {
 scrubber?.addEventListener('pointerup', finishScrub);
 scrubber?.addEventListener('pointercancel', finishScrub);
 
-folderInput?.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files ?? []);
-
-    if (coverUrl) URL.revokeObjectURL(coverUrl);
-    coverUrl = getCoverUrl(files);
-
-    const audioFiles = getAudioFiles(files);
-    state.tracks = audioFiles.map((file) => {
-        const { artist, title } = parseTrackMeta(file.name);
-        return {
-            file,
-            url: null,
-            artist,
-            title,
-            coverUrl
-        };
-    });
-
-    state.currentIndex = state.tracks.length ? 0 : -1;
-    renderQueue();
-    renderNowPlaying();
-    if (state.tracks.length) {
-        loadTrack(0, false);
-    }
-});
-
 const getRequestedAlbumIndex = () => {
     const hashMatch = window.location.hash.match(/album=(\d+)/);
     if (hashMatch) return Number(hashMatch[1]);
@@ -352,7 +271,6 @@ const loadAlbumFromManifest = async () => {
     const albumCoverUrl = resolveLibraryUrl(album.cover);
 
     state.tracks = (album.tracks || []).map((t) => ({
-        file: null,
         url: resolveLibraryUrl(t.src),
         artist: t.artist || 'Unknown',
         title: t.title || 'Untitled',
