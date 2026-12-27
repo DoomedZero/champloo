@@ -287,21 +287,3 @@ renderNowPlaying();
 loadAlbumFromManifest().catch((err) => {
     console.warn('Manifest load skipped:', err);
 });
-
-// Temporary TV stutter diagnostics
-const debugEl = document.createElement('div');
-debugEl.style.cssText = 'position:fixed;left:8px;bottom:8px;font:12px monospace;opacity:.75;pointer-events:none;';
-document.body.appendChild(debugEl);
-
-let lastTick = performance.now();
-const note = (msg) => { debugEl.textContent = `${new Date().toLocaleTimeString()} ${msg}`; };
-
-audio.addEventListener('waiting', () => note(`waiting t=${audio.currentTime.toFixed(1)}`));
-audio.addEventListener('stalled', () => note(`stalled rs=${audio.readyState}`));
-audio.addEventListener('error', () => note(`err code=${audio.error?.code ?? '?'}`));
-audio.addEventListener('timeupdate', () => {
-    const now = performance.now();
-    const delta = now - lastTick;
-    lastTick = now;
-    if (delta > 600) note(`gap ${Math.round(delta)}ms t=${audio.currentTime.toFixed(1)}`);
-});
