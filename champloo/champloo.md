@@ -27,4 +27,38 @@
 python champloo.py path/to/your/folder
 ```
 
+### Network Expansion
+
+#### First Run
+
+```bash
+python3 champloo.py --raw folder/to/be/converted --lib converted/folder --serve
+```
+
+1. --raw : takes input for folder ~/Downloads/songs
+
+2. --lib : stores converted folder ~Music/library
+
+3. --serve : serves on port 8000
+
+#### Future Use: (Stores path library after first run)
+
+1. Import new downloads + start TV server: 
+
+```bash
+python3 champloo.py --raw ~/Downloads/ytdlp/songs --serve
+```
+
+2. Just start the TV server without importing:
+
+```bash
+python3 champloo.py --serve
+```
+
+3. Only rebuild library.json
+
+```bash
+python3 champloo.py
+```
+
 [AI Note- Intial version is generated with the help of AI.]

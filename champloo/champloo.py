@@ -1,13 +1,16 @@
-import sys
+import argparse
 import json
 import re
 import shutil
+import socket
 import struct
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SOURCE_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("./songs")
-LIB_DIR = Path("./library")
-DB_PATH = LIB_DIR / "library.json"
+APP_DIR = Path(__file__).resolve().parent
+CONFIG_FILE = Path.home() / ".champloo_config.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 def clean(text):
@@ -22,19 +25,29 @@ def read_m4a_tags(filepath):
             end = len(data)
         while offset + 8 <= end:
             size, atom_type = struct.unpack(">I4s", data[offset:offset + 8])
-            if size < 8 or offset + size > end:
+            if size == 1 and offset + 16 <= end:
+                size = struct.unpack(">Q", data[offset + 8:offset + 16])[0]
+                header_len = 16
+            else:
+                header_len = 8
+
+            if size < header_len or offset + size > end:
                 break
-            payload_start = offset + 8 + (4 if atom_type == b"meta" else 0)
+
+            payload_start = offset + header_len + (4 if atom_type == b"meta" else 0)
 
             if atom_type in containers:
                 parse_atoms(data, payload_start, offset + size)
             elif atom_type in {b"trkn", b"disk", b"\xa9nam", b"\xa9ART", b"\xa9alb", b"covr"}:
-                if payload_start + 16 <= offset + size:
-                    d_size, d_type = struct.unpack(">I4s", data[payload_start:payload_start + 8])
-                    if d_type == b"data":
-                        val = data[payload_start + 16 : payload_start + d_size]
-                        if atom_type == b"trkn" and len(val) >= 4:
-                            t = struct.unpack(">H", val[2:4])[0]
+                sub = payload_start
+                while sub + 8 <= offset + size:
+                    d_size, d_type = struct.unpack(">I4s", data[sub:sub + 8])
+                    if d_size < 8 or sub + d_size > offset + size:
+                        break
+                    if d_type == b"data" and d_size >= 16:
+                        val = data[sub + 16 : sub + d_size]
+                        if atom_type == b"trkn":
+                            t = struct.unpack(">H", val[2:4])[0] if len(val) >= 4 else (struct.unpack(">H", val[0:2])[0] if len(val) >= 2 else 0)
                             tags["track"] = t if t > 0 else None
                         elif atom_type == b"disk" and len(val) >= 4:
                             d = struct.unpack(">H", val[2:4])[0]
@@ -47,75 +60,145 @@ def read_m4a_tags(filepath):
                             tags["album"] = val.decode("utf-8", errors="ignore")
                         elif atom_type == b"covr" and not tags["cover"]:
                             tags["cover"] = val
+                    sub += d_size
             offset += size
 
     parse_atoms(filepath.read_bytes())
     return tags
 
-if not SOURCE_DIR.exists():
-    print(f"Folder not found: {SOURCE_DIR.resolve()}")
-    sys.exit(1)
+def organize_raw(raw_dir: Path, lib_dir: Path):
+    if not raw_dir.exists():
+        print(f"Raw folder not found: {raw_dir}")
+        sys.exit(1)
 
-LIB_DIR.mkdir(exist_ok=True)
-all_m4a = sorted(SOURCE_DIR.rglob("*.m4a"), key=lambda f: f.stat().st_mtime)
-fallback_counters = {}
+    lib_dir.mkdir(parents=True, exist_ok=True)
+    all_m4a = sorted(raw_dir.rglob("*.m4a"), key=lambda f: f.stat().st_mtime)
+    fallback_counters = {}
+    added = 0
 
-for src_file in all_m4a:
-    meta = read_m4a_tags(src_file)
+    for src_file in all_m4a:
+        meta = read_m4a_tags(src_file)
 
-    album = clean(meta["album"] or (src_file.parent.name if src_file.parent != SOURCE_DIR else "Singles"))
-    artist = clean(meta["artist"] or "Unknown Artist")
-    clean_stem = re.sub(r"^\d+[\s._-]+(.+?\s-\s)?", "", src_file.stem)
-    title = clean(meta["title"] or clean_stem)
+        album = clean(meta["album"] or (src_file.parent.name if src_file.parent != raw_dir else "Singles"))
+        artist = clean(meta["artist"] or "Unknown Artist")
+        clean_stem = re.sub(r"^\d+[\s._-]+(.+?\s-\s)?", "", src_file.stem)
+        title = clean(meta["title"] or clean_stem)
 
-    prefix_match = re.match(r"^(\d{1,3})[\s._-]+", src_file.stem)
-    fallback_counters[album] = fallback_counters.get(album, 0) + 1
+        prefix_match = re.match(r"^(\d{1,3})[\s._-]+", src_file.stem)
+        fallback_counters[album] = fallback_counters.get(album, 0) + 1
 
-    if prefix_match and int(prefix_match.group(1)) > 0:
-        raw_track = int(prefix_match.group(1))
-    elif meta["track"]:
-        raw_track = meta["track"]
-    else:
-        raw_track = fallback_counters[album]
-
-    track_num = (meta["disc"] * 100 + raw_track) if meta["disc"] > 1 else raw_track
-
-    album_dir = LIB_DIR / album
-    album_dir.mkdir(exist_ok=True)
-
-    dest_file = album_dir / f"{track_num:02d}_{artist} - {title}.m4a"
-    if not dest_file.exists():
-        shutil.copy2(src_file, dest_file)
-        print(f"  [+] {album}/{dest_file.name}")
-
-    cover_path = album_dir / "cover.jpg"
-    if not cover_path.exists():
-        if meta["cover"]:
-            cover_path.write_bytes(meta["cover"])
+        if prefix_match and int(prefix_match.group(1)) > 0:
+            raw_track = int(prefix_match.group(1))
+        elif meta["track"]:
+            raw_track = meta["track"]
         else:
-            folder_imgs = [f for f in src_file.parent.iterdir() if f.suffix.lower() in IMAGE_EXTS]
-            if folder_imgs:
-                shutil.copy2(folder_imgs[0], cover_path)
+            raw_track = fallback_counters[album]
 
-albums = []
-for album_dir in sorted(p for p in LIB_DIR.iterdir() if p.is_dir()):
-    tracks = []
-    for f in sorted(album_dir.glob("*.m4a")):
-        m = re.match(r"^(\d+)_(.+?) - (.+)\.m4a$", f.name)
-        tracks.append({
-            "index": int(m.group(1)) if m else 999,
-            "artist": m.group(2) if m else "Unknown",
-            "title": m.group(3) if m else f.stem,
-            "src": f.relative_to(LIB_DIR).as_posix()
-        })
-    tracks.sort(key=lambda t: t["index"])
-    if tracks:
-        cover = album_dir / "cover.jpg"
-        albums.append({
-            "album": album_dir.name,
-            "cover": cover.relative_to(LIB_DIR).as_posix() if cover.exists() else None,
-            "tracks": tracks
-        })
+        track_num = (meta["disc"] * 100 + raw_track) if meta["disc"] > 1 else raw_track
 
-DB_PATH.write_text(json.dumps({"albums": albums}, indent=2), encoding="utf-8")
-print(f"\nDone! Organized {len(all_m4a)} tracks across {len(albums)} album(s).")
+        album_dir = lib_dir / album
+        album_dir.mkdir(exist_ok=True)
+
+        dest_file = album_dir / f"{track_num:02d}_{artist} - {title}.m4a"
+        if not dest_file.exists():
+            shutil.copy2(src_file, dest_file)
+            added += 1
+            print(f"  [+] {album}/{dest_file.name}")
+
+        cover_path = album_dir / "cover.jpg"
+        if not cover_path.exists():
+            if meta["cover"]:
+                cover_path.write_bytes(meta["cover"])
+            else:
+                folder_imgs = [f for f in src_file.parent.iterdir() if f.suffix.lower() in IMAGE_EXTS]
+                if folder_imgs:
+                    shutil.copy2(folder_imgs[0], cover_path)
+
+    print(f"Scanned {len(all_m4a)} files ({added} new tracks copied to {lib_dir}).")
+
+def build_json(lib_dir: Path):
+    lib_dir.mkdir(parents=True, exist_ok=True)
+    albums = []
+    for album_dir in sorted(p for p in lib_dir.iterdir() if p.is_dir()):
+        tracks = []
+        for f in sorted(album_dir.glob("*.m4a")):
+            m = re.match(r"^(\d+)_(.+?) - (.+)\.m4a$", f.name)
+            tracks.append({
+                "index": int(m.group(1)) if m else 999,
+                "artist": m.group(2) if m else "Unknown",
+                "title": m.group(3) if m else f.stem,
+                "src": f.relative_to(lib_dir).as_posix()
+            })
+        tracks.sort(key=lambda t: t["index"])
+        if tracks:
+            cover = album_dir / "cover.jpg"
+            albums.append({
+                "album": album_dir.name,
+                "cover": cover.relative_to(lib_dir).as_posix() if cover.exists() else None,
+                "tracks": tracks
+            })
+
+    db_path = lib_dir / "library.json"
+    db_path.write_text(json.dumps({"albums": albums}, indent=2), encoding="utf-8")
+    print(f"Updated {db_path} ({len(albums)} album(s)).")
+
+class ChamplooHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, lib_dir=None, **kwargs):
+        self.lib_dir = Path(lib_dir).resolve()
+        super().__init__(*args, directory=str(APP_DIR), **kwargs)
+
+    def translate_path(self, path):
+        clean_url = path.split("?", 1)[0].split("#", 1)[0]
+        if clean_url == "/library" or clean_url.startswith("/library/"):
+            rel = clean_url[len("/library"):].lstrip("/")
+            self.directory = str(self.lib_dir)
+            result = super().translate_path("/" + rel)
+            self.directory = str(APP_DIR)
+            return result
+        return super().translate_path(path)
+
+def start_server(lib_dir: Path, port: int):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        lan_ip = s.getsockname()[0]
+    except Exception:
+        lan_ip = "127.0.0.1"
+    finally:
+        s.close()
+
+    handler = partial(ChamplooHandler, lib_dir=lib_dir)
+    server = ThreadingHTTPServer(("0.0.0.0", port), handler)
+    print(f"\nChamploo is live!")
+    print(f"  Desktop : http://localhost:{port}")
+    print(f"  TV / LAN: http://{lan_ip}:{port}")
+    print(f"  Library : {lib_dir}\n")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nServer stopped.")
+
+def main():
+    saved = json.loads(CONFIG_FILE.read_text()) if CONFIG_FILE.exists() else {}
+
+    parser = argparse.ArgumentParser(description="Champloo music organizer & LAN server")
+    parser.add_argument("--raw", type=Path, help="Folder with unorganized .m4a songs to import")
+    parser.add_argument("--lib", type=Path, default=Path(saved.get("lib", Path.home() / "Music/library")),
+                        help="Active Champloo library folder (remembers last used path)")
+    parser.add_argument("--serve", action="store_true", help="Start Champloo web server for Desktop & TV")
+    parser.add_argument("--port", type=int, default=8000, help="Server port (default: 8000)")
+    args = parser.parse_args()
+
+    lib_dir = args.lib.expanduser().resolve()
+    CONFIG_FILE.write_text(json.dumps({"lib": str(lib_dir)}, indent=2))
+
+    if args.raw:
+        organize_raw(args.raw.expanduser().resolve(), lib_dir)
+
+    build_json(lib_dir)
+
+    if args.serve:
+        start_server(lib_dir, args.port)
+
+if __name__ == "__main__":
+    main()
