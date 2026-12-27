@@ -23,20 +23,48 @@
 ### How to run?
 - You must have python in your system, and the script runs with the standard library only.
 
-- Get the release of champloo
+- Get the release of champloo, as it's the most latest way to run it, but still...
 
-- In terminal you can either run:
+### Linux  / MacOS (MacOS not tested)
+
+1. Download and extract both archives into ~/Downloads (giving ~/Downloads/champloo and ~/Downloads/champloo-demo).
+
+2. Run the isolated demo:
 
 ```bash
-python3 path/to/champloo.py --raw folder/to/be/converted --lib converted/folder
+cd ~/Downloads
+mkdir -p /tmp/champloo_demo_home
+HOME=/tmp/champloo_demo_home python3 ./champloo/champloo.py \
+  --raw ./champloo-demo \
+  --lib /tmp/champloo_demo_lib \
+  --port 8001
 ```
-to specify each location, or you can try: 
 
+If you extract elsewhere, update the script path, --raw path, or --port (if 8001 is in use).
+Linux/macOS shell assumed.
+
+Cleanup after testing:
 ```bash
-python3 champloo.py --raw folder/to/be/converted
+rm -rf /tmp/champloo_demo_home /tmp/champloo_demo_lib
 ```
-by running the script from this project directory and expect the sorted folder to be in
-defualt loation- ~/Music/library
+
+### Windows
+
+1. Make sure Python 3 is installed (verify with `py -3 --version` or `python --version`).
+2. Download and extract both archives into `%USERPROFILE%\Downloads` (giving `champloo` and `champloo-demo` folders there).
+(Make sure there is no wrapper folder which windows usually makes like `Downloads/champloo/chmaploo...`)
+3. Run the isolated demo (PowerShell) with this single line command :
+
+```powershell
+Set-Location "C:\Users\L\Downloads"; $env:USERPROFILE = "$env:TEMP\champloo_demo_home"; New-Item -ItemType Directory -Force -Path $env:USERPROFILE | Out-Null; python -u .\champloo\champloo.py --raw .\champloo-demo --lib "$env:TEMP\champloo_demo_lib" --port 8001
+```
+If you extract elsewhere, update the script path, --raw path, or --port (if 8001 is in use).
+
+Cleanup after testing:
+
+```powershell
+Remove-Item -Recurse -Force "$env:TEMP\champloo_demo_home", "$env:TEMP\champloo_demo_lib"
+```
 
 - Flags which can be passed:
 
