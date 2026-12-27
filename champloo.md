@@ -32,33 +32,39 @@ python champloo.py path/to/your/folder
 #### First Run
 
 ```bash
-python3 champloo.py --raw folder/to/be/converted --lib converted/folder --serve
+python3 path/to/champloo.py --raw folder/to/be/converted --lib converted/folder
 ```
 
-1. --raw : takes input for folder ~/Downloads/songs
+1. --raw <path>: Scans an unorganized folder, organizes them, and updates library.json
 
-2. --lib : stores converted folder ~Music/library
+2. --lib <path>: Sets your active Champloo library folder (remembers your choice in ~/.champloo_config.json)
 
-3. --serve : serves on port 8000
+3. --ui <path>: Sets where index.html lives (remembers your choice in ~/.champloo_config.json)
+
+4. --no-serve: Organizes files and rebuilds library.json without starting the web server.
+
+5. --no-browser: Starts the web server without auto-opening a tab on your laptop.
+
+6. --port <number>: Changes the server port (default: 8000).
 
 #### Future Use: (Stores path library after first run)
 
 1. Import new downloads + start TV server: 
 
 ```bash
-python3 champloo.py --raw ~/Downloads/ytdlp/songs --serve
+python3 path/to/champloo.py --raw path/to/raw
 ```
 
 2. Just start the TV server without importing:
 
 ```bash
-python3 champloo.py --serve
+python3 path/to/champloo.py
 ```
 
 3. Only rebuild library.json
 
 ```bash
-python3 champloo.py
+python3 path/to/champloo.py --no-serve
 ```
 
 [AI Note- Intial version is generated with the help of AI.]
