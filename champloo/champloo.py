@@ -7,7 +7,7 @@ from pathlib import Path
 
 SOURCE_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("./songs")
 LIB_DIR = Path("./library")
-DB_PATH = Path("./library.json")
+DB_PATH = LIB_DIR / "library.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 def clean(text):
@@ -106,14 +106,14 @@ for album_dir in sorted(p for p in LIB_DIR.iterdir() if p.is_dir()):
             "index": int(m.group(1)) if m else 999,
             "artist": m.group(2) if m else "Unknown",
             "title": m.group(3) if m else f.stem,
-            "src": f.as_posix()
+            "src": f.relative_to(LIB_DIR).as_posix()
         })
     tracks.sort(key=lambda t: t["index"])
     if tracks:
         cover = album_dir / "cover.jpg"
         albums.append({
             "album": album_dir.name,
-            "cover": cover.as_posix() if cover.exists() else None,
+            "cover": cover.relative_to(LIB_DIR).as_posix() if cover.exists() else None,
             "tracks": tracks
         })
 

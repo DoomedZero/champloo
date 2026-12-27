@@ -1,10 +1,5 @@
-1. The input folder is expected to be a single album
-    11. Work on validation to be done - that includes:
-        111. Automatic search for seperate albums in inside folder
-        112. Solos
-
-2. The folder should only contain audio files.
-    21. BUSTED - files other audio are filterd first.
+1. The folder should only contain audio files.
+    21. BUSTED - files other than audio and cover.jpg are filterd first.
     22. Assumes folder is non empty
 
     or we can add this code block in render queue
@@ -18,15 +13,6 @@
         return;
     }
     ```
-
-
-3. The songs inside the Album/Folder must be indexed(01...n)
-
-4. Currently Expected input format-
-    Album_name/Songs + cover
-
-    Expected- 
-    champloo/...(just mix of every ablums, singles etc)
 
 THE REAL GUIDE-
 

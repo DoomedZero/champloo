@@ -26,3 +26,5 @@
 ```bash
 python champloo.py path/to/your/folder
 ```
+
+[AI Note- Intial version is generated with the help of AI.]
