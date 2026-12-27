@@ -289,26 +289,19 @@ loadAlbumFromManifest().catch((err) => {
 });
 
 // Temporary TV stutter diagnostics
-audio.addEventListener('waiting', () => {
-    console.warn('[champloo] waiting (buffer empty)', {
-        src: audio.currentSrc,
-        t: audio.currentTime,
-        readyState: audio.readyState,
-    });
-});
+const debugEl = document.createElement('div');
+debugEl.style.cssText = 'position:fixed;left:8px;bottom:8px;font:12px monospace;opacity:.75;pointer-events:none;';
+document.body.appendChild(debugEl);
 
-audio.addEventListener('stalled', () => {
-    console.warn('[champloo] stalled (no data received)', {
-        src: audio.currentSrc,
-        t: audio.currentTime,
-        networkState: audio.networkState,
-    });
-});
+let lastTick = performance.now();
+const note = (msg) => { debugEl.textContent = `${new Date().toLocaleTimeString()} ${msg}`; };
 
-audio.addEventListener('error', () => {
-    console.error('[champloo] audio error', {
-        src: audio.currentSrc,
-        code: audio.error?.code,
-        message: audio.error?.message,
-    });
+audio.addEventListener('waiting', () => note(`waiting t=${audio.currentTime.toFixed(1)}`));
+audio.addEventListener('stalled', () => note(`stalled rs=${audio.readyState}`));
+audio.addEventListener('error', () => note(`err code=${audio.error?.code ?? '?'}`));
+audio.addEventListener('timeupdate', () => {
+    const now = performance.now();
+    const delta = now - lastTick;
+    lastTick = now;
+    if (delta > 600) note(`gap ${Math.round(delta)}ms t=${audio.currentTime.toFixed(1)}`);
 });
