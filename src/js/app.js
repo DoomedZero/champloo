@@ -1,3 +1,7 @@
+const LIBRARY_BASE = new URL('/library/', window.location.origin);
+const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
+const SELECTED_ALBUM_KEY = 'champloo:selectedAlbum';
+
 const folderInput = document.getElementById('folder-input');
 
 const queue = document.getElementById('queue');
@@ -24,6 +28,21 @@ const state = {
 
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 let coverUrl = null;
+let currentAudioUrl = null;
+let currentAudioIsBlob = false;
+
+const resolveLibraryUrl = (relPath) => {
+    if (!relPath) return null;
+    return new URL(String(relPath).replace(/^\/+/, ''), LIBRARY_BASE).href;
+};
+
+const revokeCurrentAudioUrl = () => {
+    if (currentAudioUrl && currentAudioIsBlob) {
+        URL.revokeObjectURL(currentAudioUrl);
+    }
+    currentAudioUrl = null;
+    currentAudioIsBlob = false;
+};
 
 const getCoverUrl = (files) => {
     const img = files.find((file) => IMAGE_EXT.test(file.name));
@@ -33,7 +52,6 @@ const getCoverUrl = (files) => {
 const formatIndex = (index) => String(index + 1).padStart(2, '0');
 
 const parseTrackMeta = (filename) => {
-
     const stem = filename.replace(/\.[^/.]+$/, '').trim();
     const afterIndex = stem.slice(stem.indexOf('_') + 1);
     const [rawArtists, ...titleParts] = afterIndex.split(' - ');
@@ -52,7 +70,7 @@ const getAudioFiles = (filesList) => {
     return [...filesList]
         .filter((file) => file.type.startsWith('audio/') || AUDIO_EXT.test(file.name))
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-}
+};
 
 const renderQueue = () => {
     queue.innerHTML = '';
@@ -83,13 +101,10 @@ const renderQueue = () => {
 
         const status = document.createElement('span');
         status.className = 'track-status';
-        status.textContent = isPlaying ? 'Playing' : isActive ? '' : '';
+        status.textContent = isPlaying ? 'Playing' : '';
 
         btn.append(num, name, status);
         btn.addEventListener('click', () => {
-            state.currentIndex = index;
-            renderQueue();
-            renderNowPlaying();
             loadTrack(index, true);
         });
 
@@ -100,57 +115,40 @@ const renderQueue = () => {
     queue.appendChild(fragment);
 };
 
-folderInput.addEventListener('change', (e) => {
-
-    const files = Array.from(e.target.files ?? []);
-
-    if (coverUrl) URL.revokeObjectURL(coverUrl);
-    coverUrl = getCoverUrl(files);
-
-    const audioFiles = getAudioFiles(files);
-    state.tracks = audioFiles.map((file) => {
-        const { artist, title } = parseTrackMeta(file.name);
-        return {
-            file,
-            artist,
-            title,
-            coverUrl
-        };
-    });
-
-    state.currentIndex = state.tracks.length ? 0 : -1;
-    renderQueue();
-    renderNowPlaying();
-});
-
 const setCover = (url) => {
-    if (!url) coverImg.hidden = true;
+    if (!url) {
+        coverImg.hidden = true;
+        coverImg.removeAttribute('src');
+        return;
+    }
     coverImg.src = url;
     coverImg.hidden = false;
 };
+
+coverImg?.addEventListener('error', () => {
+    coverImg.hidden = true;
+    coverImg.removeAttribute('src');
+});
 
 const renderNowPlaying = () => {
     const track = state.tracks[state.currentIndex];
 
     if (!track) {
         trackTitle.textContent = 'No track selected';
-        trackArtist.textContent = 'Select a folder';
-        coverImg.hidden = true;
-        coverImg.removeAttribute('src');
+        trackArtist.textContent = 'Select a folder or album';
+        coverFallback.textContent = 'champloo';
+        setCover(null);
         return;
     }
 
     trackTitle.textContent = track.title;
-    coverFallback.textContent = track.title;
+    coverFallback.textContent = track.title || 'champloo';
     trackArtist.textContent = track.artist || '';
     setCover(track.coverUrl);
 };
 
-renderNowPlaying();
-
-let currentAudioUrl = null;
-
 const updateToggleButton = () => {
+    if (!toggleBtn) return;
     toggleBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
     toggleBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
 };
@@ -161,11 +159,20 @@ const loadTrack = (index, autoplay = false) => {
     state.currentIndex = index;
     const track = state.tracks[index];
 
-    if (currentAudioUrl) {
-        URL.revokeObjectURL(currentAudioUrl);
+    revokeCurrentAudioUrl();
+
+    if (track.file) {
+        currentAudioUrl = URL.createObjectURL(track.file);
+        currentAudioIsBlob = true;
+    } else if (track.url) {
+        currentAudioUrl = track.url;
+        currentAudioIsBlob = false;
+    } else {
+        return;
     }
-    currentAudioUrl = URL.createObjectURL(track.file);
+
     audio.src = currentAudioUrl;
+    audio.load();
 
     renderQueue();
     renderNowPlaying();
@@ -174,10 +181,12 @@ const loadTrack = (index, autoplay = false) => {
         audio.play().catch(() => {
             state.isPlaying = false;
             updateToggleButton();
+            renderQueue();
         });
     } else {
         state.isPlaying = false;
         updateToggleButton();
+        renderQueue();
     }
 };
 
@@ -190,16 +199,16 @@ function togglePlay() {
     }
 
     if (audio.paused) {
-        audio.play().catch(() => { });
+        audio.play().catch(() => {});
     } else {
         audio.pause();
     }
-};
+}
 
 function playNext() {
     if (!state.tracks.length) return;
     loadTrack((state.currentIndex + 1) % state.tracks.length, true);
-};
+}
 
 function playPrev() {
     if (!state.tracks.length) return;
@@ -208,7 +217,7 @@ function playPrev() {
         return;
     }
     loadTrack((state.currentIndex - 1 + state.tracks.length) % state.tracks.length, true);
-};
+}
 
 transportEl?.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
@@ -238,7 +247,7 @@ let isScrubbing = false;
 
 const setScrubberProgress = (ratio) => {
     const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
-    scrubber.style.setProperty('--progress', `${(clamped * 100).toFixed(2)}%`);
+    scrubber?.style.setProperty('--progress', `${(clamped * 100).toFixed(2)}%`);
 };
 
 audio.addEventListener('timeupdate', () => {
@@ -251,6 +260,7 @@ audio.addEventListener('loadedmetadata', () => {
 });
 
 const seekFromClientX = (clientX, commit = false) => {
+    if (!scrubber) return;
     const rect = scrubber.getBoundingClientRect();
 
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
@@ -284,3 +294,78 @@ const finishScrub = (e) => {
 
 scrubber?.addEventListener('pointerup', finishScrub);
 scrubber?.addEventListener('pointercancel', finishScrub);
+
+folderInput?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files ?? []);
+
+    if (coverUrl) URL.revokeObjectURL(coverUrl);
+    coverUrl = getCoverUrl(files);
+
+    const audioFiles = getAudioFiles(files);
+    state.tracks = audioFiles.map((file) => {
+        const { artist, title } = parseTrackMeta(file.name);
+        return {
+            file,
+            url: null,
+            artist,
+            title,
+            coverUrl
+        };
+    });
+
+    state.currentIndex = state.tracks.length ? 0 : -1;
+    renderQueue();
+    renderNowPlaying();
+    if (state.tracks.length) {
+        loadTrack(0, false);
+    }
+});
+
+const getRequestedAlbumIndex = () => {
+    const hashMatch = window.location.hash.match(/album=(\d+)/);
+    if (hashMatch) return Number(hashMatch[1]);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('album')) return Number(params.get('album'));
+
+    const rawSaved = sessionStorage.getItem(SELECTED_ALBUM_KEY);
+    if (rawSaved) {
+        try {
+            const parsed = JSON.parse(rawSaved);
+            if (typeof parsed?.index === 'number') return parsed.index;
+        } catch {}
+    }
+    return 0;
+};
+
+const loadAlbumFromManifest = async () => {
+    const res = await fetch(MANIFEST_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    const albums = Array.isArray(data?.albums) ? data.albums : [];
+    if (!albums.length) return false;
+
+    const rawIndex = getRequestedAlbumIndex();
+    const albumIndex = Math.min(Math.max(Number.isFinite(rawIndex) ? rawIndex : 0, 0), albums.length - 1);
+    const album = albums[albumIndex];
+    const albumCoverUrl = resolveLibraryUrl(album.cover);
+
+    state.tracks = (album.tracks || []).map((t) => ({
+        file: null,
+        url: resolveLibraryUrl(t.src),
+        artist: t.artist || 'Unknown',
+        title: t.title || 'Untitled',
+        coverUrl: albumCoverUrl
+    }));
+
+    if (!state.tracks.length) return false;
+
+    loadTrack(0, true);
+    return true;
+};
+
+renderNowPlaying();
+loadAlbumFromManifest().catch((err) => {
+    console.warn('Manifest load skipped:', err);
+});

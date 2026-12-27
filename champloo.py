@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import mimetypes
+import os
 import re
 import shutil
 import socket
@@ -82,7 +84,6 @@ def organize_raw(raw_dir: Path, lib_dir: Path):
         sys.exit(1)
 
     lib_dir.mkdir(parents=True, exist_ok=True)
-    # Sort by modification time so unindexed yt-dlp downloads keep playlist order
     all_m4a = sorted(raw_dir.rglob("*.m4a"), key=lambda f: f.stat().st_mtime)
     fallback_counters = {}
     added = 0
@@ -95,7 +96,6 @@ def organize_raw(raw_dir: Path, lib_dir: Path):
         clean_stem = re.sub(r"^\d+[\s._-]+(.+?\s-\s)?", "", src_file.stem)
         title = clean(meta["title"] or clean_stem)
 
-        # Index priority: 1. "01_" filename prefix -> 2. .m4a 'trkn' tag -> 3. download timestamp order
         prefix_match = re.match(r"^(\d{1,3})[\s._-]+", src_file.stem)
         fallback_counters[album] = fallback_counters.get(album, 0) + 1
 
@@ -127,8 +127,6 @@ def organize_raw(raw_dir: Path, lib_dir: Path):
                     shutil.copy2(folder_imgs[0], cover_path)
 
     print(f"Scanned {len(all_m4a)} files ({added} new tracks copied to {lib_dir}).")
-
-
 def build_json(lib_dir: Path):
     lib_dir.mkdir(parents=True, exist_ok=True)
     albums = []
@@ -156,6 +154,24 @@ def build_json(lib_dir: Path):
     print(f"Updated {db_path} ({len(albums)} album(s)).")
 
 
+class _RangeFile:
+    """Wraps a file object so copyfile() only reads the requested byte slice."""
+    def __init__(self, f, remaining):
+        self.f = f
+        self.remaining = remaining
+
+    def read(self, size=-1):
+        if self.remaining <= 0:
+            return b""
+        to_read = self.remaining if size < 0 else min(size, self.remaining)
+        data = self.f.read(to_read)
+        self.remaining -= len(data)
+        return data
+
+    def close(self):
+        self.f.close()
+
+
 class ChamplooHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, ui_dir=None, lib_dir=None, **kwargs):
         self.ui_dir = Path(ui_dir).resolve()
@@ -171,6 +187,48 @@ class ChamplooHandler(SimpleHTTPRequestHandler):
             self.directory = str(self.ui_dir)
             return result
         return super().translate_path(path)
+
+    def send_head(self):
+        path = self.translate_path(self.path)
+        if os.path.isdir(path):
+            return super().send_head()
+        if not os.path.exists(path):
+            self.send_error(404, "File not found")
+            return None
+
+        file_size = os.path.getsize(path)
+        ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        if path.lower().endswith(".m4a"):
+            ctype = "audio/mp4"
+
+        range_header = self.headers.get("Range")
+        if range_header:
+            m = re.match(r"bytes=(\d+)-(\d*)", range_header)
+            if m:
+                start = int(m.group(1))
+                end = int(m.group(2)) if m.group(2) else file_size - 1
+                if start >= file_size or end >= file_size or start > end:
+                    self.send_error(416, "Requested Range Not Satisfiable")
+                    return None
+
+                length = end - start + 1
+                f = open(path, "rb")
+                f.seek(start)
+                self.send_response(206)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+                self.send_header("Content-Length", str(length))
+                self.end_headers()
+                return _RangeFile(f, length)
+
+        f = open(path, "rb")
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(file_size))
+        self.end_headers()
+        return f
 
 
 def start_server(ui_dir: Path, lib_dir: Path, port: int, open_browser: bool = True):
