@@ -1,5 +1,5 @@
 1. The input folder is expected to be a single album
-    11. Work on validation - that includes:
+    11. Work on validation to be done - that includes:
         111. Automatic search for seperate albums in inside folder
         112. Solos
 
@@ -21,6 +21,20 @@
 
 
 3. The songs inside the Album/Folder must be indexed(01...n)
-    13. 02 comes before 10 using localeComparison sort
 
-4. Click a button and spam space!!
+4. Currently Expected input format-
+    Album_name/Songs + cover
+
+    Expected- 
+    champloo/...(just mix of every ablums, singles etc)
+
+THE REAL GUIDE-
+
+1. get(URL)
+
+2. champloo.py
+
+3. PATH A(No server)- Open the UI
+   PATH B(Yes server) - Open the UI through server, do it with python
+
+4. Please your EARS!!
