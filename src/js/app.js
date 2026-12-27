@@ -144,7 +144,7 @@ function togglePlay() {
     }
 
     if (audio.paused) {
-        audio.play().catch(() => {});
+        audio.play().catch(() => { });
     } else {
         audio.pause();
     }
@@ -252,7 +252,7 @@ const getRequestedAlbumIndex = () => {
         try {
             const parsed = JSON.parse(rawSaved);
             if (typeof parsed?.index === 'number') return parsed.index;
-        } catch {}
+        } catch { }
     }
     return 0;
 };
@@ -286,4 +286,29 @@ const loadAlbumFromManifest = async () => {
 renderNowPlaying();
 loadAlbumFromManifest().catch((err) => {
     console.warn('Manifest load skipped:', err);
+});
+
+// Temporary TV stutter diagnostics
+audio.addEventListener('waiting', () => {
+    console.warn('[champloo] waiting (buffer empty)', {
+        src: audio.currentSrc,
+        t: audio.currentTime,
+        readyState: audio.readyState,
+    });
+});
+
+audio.addEventListener('stalled', () => {
+    console.warn('[champloo] stalled (no data received)', {
+        src: audio.currentSrc,
+        t: audio.currentTime,
+        networkState: audio.networkState,
+    });
+});
+
+audio.addEventListener('error', () => {
+    console.error('[champloo] audio error', {
+        src: audio.currentSrc,
+        code: audio.error?.code,
+        message: audio.error?.message,
+    });
 });
