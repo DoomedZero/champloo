@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import argparse
 import json
 import re
@@ -5,18 +6,22 @@ import shutil
 import socket
 import struct
 import sys
+import threading
+import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = Path.home() / ".champloo_config.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
 
 def clean(text):
     return re.sub(r'[<>:"/\\|?*]', "", str(text)).strip() or "Unknown"
 
+
 def read_m4a_tags(filepath):
+    """Reads track#, disc#, title, artist, album, and cover art from .m4a binary atoms."""
     tags = {"track": None, "disc": 1, "title": None, "artist": None, "album": None, "cover": None}
     containers = {b"moov", b"udta", b"meta", b"ilst"}
 
@@ -47,7 +52,11 @@ def read_m4a_tags(filepath):
                     if d_type == b"data" and d_size >= 16:
                         val = data[sub + 16 : sub + d_size]
                         if atom_type == b"trkn":
-                            t = struct.unpack(">H", val[2:4])[0] if len(val) >= 4 else (struct.unpack(">H", val[0:2])[0] if len(val) >= 2 else 0)
+                            t = (
+                                struct.unpack(">H", val[2:4])[0]
+                                if len(val) >= 4
+                                else (struct.unpack(">H", val[0:2])[0] if len(val) >= 2 else 0)
+                            )
                             tags["track"] = t if t > 0 else None
                         elif atom_type == b"disk" and len(val) >= 4:
                             d = struct.unpack(">H", val[2:4])[0]
@@ -66,12 +75,14 @@ def read_m4a_tags(filepath):
     parse_atoms(filepath.read_bytes())
     return tags
 
+
 def organize_raw(raw_dir: Path, lib_dir: Path):
     if not raw_dir.exists():
         print(f"Raw folder not found: {raw_dir}")
         sys.exit(1)
 
     lib_dir.mkdir(parents=True, exist_ok=True)
+    # Sort by modification time so unindexed yt-dlp downloads keep playlist order
     all_m4a = sorted(raw_dir.rglob("*.m4a"), key=lambda f: f.stat().st_mtime)
     fallback_counters = {}
     added = 0
@@ -84,6 +95,7 @@ def organize_raw(raw_dir: Path, lib_dir: Path):
         clean_stem = re.sub(r"^\d+[\s._-]+(.+?\s-\s)?", "", src_file.stem)
         title = clean(meta["title"] or clean_stem)
 
+        # Index priority: 1. "01_" filename prefix -> 2. .m4a 'trkn' tag -> 3. download timestamp order
         prefix_match = re.match(r"^(\d{1,3})[\s._-]+", src_file.stem)
         fallback_counters[album] = fallback_counters.get(album, 0) + 1
 
@@ -116,6 +128,7 @@ def organize_raw(raw_dir: Path, lib_dir: Path):
 
     print(f"Scanned {len(all_m4a)} files ({added} new tracks copied to {lib_dir}).")
 
+
 def build_json(lib_dir: Path):
     lib_dir.mkdir(parents=True, exist_ok=True)
     albums = []
@@ -142,10 +155,12 @@ def build_json(lib_dir: Path):
     db_path.write_text(json.dumps({"albums": albums}, indent=2), encoding="utf-8")
     print(f"Updated {db_path} ({len(albums)} album(s)).")
 
+
 class ChamplooHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, lib_dir=None, **kwargs):
+    def __init__(self, *args, ui_dir=None, lib_dir=None, **kwargs):
+        self.ui_dir = Path(ui_dir).resolve()
         self.lib_dir = Path(lib_dir).resolve()
-        super().__init__(*args, directory=str(APP_DIR), **kwargs)
+        super().__init__(*args, directory=str(self.ui_dir), **kwargs)
 
     def translate_path(self, path):
         clean_url = path.split("?", 1)[0].split("#", 1)[0]
@@ -153,11 +168,15 @@ class ChamplooHandler(SimpleHTTPRequestHandler):
             rel = clean_url[len("/library"):].lstrip("/")
             self.directory = str(self.lib_dir)
             result = super().translate_path("/" + rel)
-            self.directory = str(APP_DIR)
+            self.directory = str(self.ui_dir)
             return result
         return super().translate_path(path)
 
-def start_server(lib_dir: Path, port: int):
+
+def start_server(ui_dir: Path, lib_dir: Path, port: int, open_browser: bool = True):
+    if not (ui_dir / "index.html").exists():
+        print(f"Warning: index.html not found in {ui_dir} (pass --ui /path/to/project)")
+
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("8.8.8.8", 80))
@@ -167,38 +186,51 @@ def start_server(lib_dir: Path, port: int):
     finally:
         s.close()
 
-    handler = partial(ChamplooHandler, lib_dir=lib_dir)
+    handler = partial(ChamplooHandler, ui_dir=ui_dir, lib_dir=lib_dir)
     server = ThreadingHTTPServer(("0.0.0.0", port), handler)
+    local_url = f"http://localhost:{port}"
+
     print(f"\nChamploo is live!")
-    print(f"  Desktop : http://localhost:{port}")
+    print(f"  Desktop : {local_url}")
     print(f"  TV / LAN: http://{lan_ip}:{port}")
+    print(f"  UI Dir  : {ui_dir}")
     print(f"  Library : {lib_dir}\n")
+
+    if open_browser:
+        threading.Timer(0.4, lambda: webbrowser.open(local_url)).start()
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nServer stopped.")
 
+
 def main():
     saved = json.loads(CONFIG_FILE.read_text()) if CONFIG_FILE.exists() else {}
+    default_ui = Path(saved.get("ui", Path(__file__).resolve().parent))
+    default_lib = Path(saved.get("lib", Path.home() / "Music/library"))
 
-    parser = argparse.ArgumentParser(description="Champloo music organizer & LAN server")
+    parser = argparse.ArgumentParser(description="Champloo music organizer & auto-launching web server")
     parser.add_argument("--raw", type=Path, help="Folder with unorganized .m4a songs to import")
-    parser.add_argument("--lib", type=Path, default=Path(saved.get("lib", Path.home() / "Music/library")),
-                        help="Active Champloo library folder (remembers last used path)")
-    parser.add_argument("--serve", action="store_true", help="Start Champloo web server for Desktop & TV")
+    parser.add_argument("--lib", type=Path, default=default_lib, help="Active Champloo library folder")
+    parser.add_argument("--ui", type=Path, default=default_ui, help="Folder containing index.html")
+    parser.add_argument("--no-serve", action="store_true", help="Only organize/index without starting the web server")
+    parser.add_argument("--no-browser", action="store_true", help="Start server without opening a browser tab")
     parser.add_argument("--port", type=int, default=8000, help="Server port (default: 8000)")
     args = parser.parse_args()
 
+    ui_dir = args.ui.expanduser().resolve()
     lib_dir = args.lib.expanduser().resolve()
-    CONFIG_FILE.write_text(json.dumps({"lib": str(lib_dir)}, indent=2))
+    CONFIG_FILE.write_text(json.dumps({"ui": str(ui_dir), "lib": str(lib_dir)}, indent=2))
 
     if args.raw:
         organize_raw(args.raw.expanduser().resolve(), lib_dir)
 
     build_json(lib_dir)
 
-    if args.serve:
-        start_server(lib_dir, args.port)
+    if not args.no_serve:
+        start_server(ui_dir, lib_dir, args.port, open_browser=not args.no_browser)
+
 
 if __name__ == "__main__":
     main()
