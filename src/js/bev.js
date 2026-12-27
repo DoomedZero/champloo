@@ -4,23 +4,10 @@ const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
 const gridEl = document.getElementById('grid');
 const metaEl = document.getElementById('library-meta');
 const statusEl = document.getElementById('status');
-const folderInput = document.getElementById('folder-input');
-
-let activeBlobUrls = [];
 
 const resolveLibraryPath = (relPath) => {
   if (!relPath) return '';
   return new URL(relPath.replace(/^\/+/, ''), LIBRARY_BASE).href;
-};
-
-const revokeBlobUrls = () => {
-  for (const url of activeBlobUrls) URL.revokeObjectURL(url);
-  activeBlobUrls = [];
-};
-
-const resolveManifestPath = (relPath, baseUrl = MANIFEST_URL) => {
-  if (!relPath) return '';
-  return new URL(relPath.replace(/^\/+/, ''), baseUrl).href;
 };
 
 const openAlbumInPlayer = (album, index) => {
@@ -37,12 +24,11 @@ const openAlbumInPlayer = (album, index) => {
   window.location.href = target.href;
 };
 
-const renderAlbums = (albums, resolveCoverSrc) => {
-  revokeBlobUrls();
+const renderAlbums = (albums) => {
   gridEl.replaceChildren();
 
   if (!albums.length) {
-    statusEl.textContent = 'no albums found in library.json';
+    statusEl.textContent = 'no albums found in library.json. run champloo.py --raw <folder> to import.';
     metaEl.textContent = '0 albums';
     return;
   }
@@ -66,7 +52,7 @@ const renderAlbums = (albums, resolveCoverSrc) => {
     img.alt = `${album.album} cover`;
     img.loading = 'lazy';
     img.decoding = 'async';
-    const coverSrc = resolveCoverSrc(album);
+    const coverSrc = resolveLibraryPath(album.cover);
     if (coverSrc) {
       img.src = coverSrc;
     } else {
@@ -108,7 +94,7 @@ const renderAlbums = (albums, resolveCoverSrc) => {
   if (firstCard) firstCard.focus({ preventScroll: true });
 };
 
-const loadFromHttpManifest = async () => {
+const loadLibrary = async () => {
   statusEl.textContent = 'reading library.json...';
   try {
     const res = await fetch(MANIFEST_URL, { cache: 'no-store' });
@@ -116,49 +102,11 @@ const loadFromHttpManifest = async () => {
     const data = await res.json();
     const albums = Array.isArray(data?.albums) ? data.albums : [];
 
-    renderAlbums(albums, (album) => resolveLibraryPath(album.cover));
+    renderAlbums(albums);
   } catch (err) {
-    metaEl.textContent = 'offline / manual';
-    statusEl.textContent = `could not load library.json (${err.message}). use "folder" for offline mode.`;
+    metaEl.textContent = 'server offline';
+    statusEl.textContent = `could not load library.json (${err.message}). start champloo.py to serve /library/.`;
   }
 };
 
-// Mode 2 fallback: user picks the library folder directly
-folderInput?.addEventListener('change', async (e) => {
-  const files = Array.from(e.target.files ?? []);
-  if (!files.length) return;
-
-  const fileMap = new Map();
-  for (const file of files) {
-    const rel = (file.webkitRelativePath || file.name).replace(/^[^/]+\//, '');
-    fileMap.set(rel, file);
-  }
-
-  const jsonFile = fileMap.get('library.json');
-  if (!jsonFile) {
-    statusEl.textContent = 'library.json not found in selected folder';
-    return;
-  }
-
-  try {
-    const data = JSON.parse(await jsonFile.text());
-    const albums = Array.isArray(data?.albums) ? data.albums : [];
-
-    // Store album track maps in session/window for single-session offline handoff
-    window.__champlooOfflineLibrary = { albums, fileMap };
-
-    renderAlbums(albums, (album) => {
-      const file = fileMap.get(album.cover);
-      if (!file) return '';
-      const url = URL.createObjectURL(file);
-      activeBlobUrls.push(url);
-      return url;
-    });
-  } catch {
-    statusEl.textContent = 'invalid library.json in selected folder';
-  }
-});
-
-window.addEventListener('pagehide', revokeBlobUrls);
-
-loadFromHttpManifest();
+loadLibrary();

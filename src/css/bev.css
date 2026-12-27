@@ -54,22 +54,6 @@ body {
   font-size: 0.875rem;
 }
 
-.picker {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--line);
-  color: var(--fg);
-  font-size: 0.875rem;
-  cursor: pointer;
-  text-transform: lowercase;
-}
-
-.picker:hover,
-.picker:focus-within {
-  border-color: var(--accent);
-}
-
 .status {
   padding: 0 1.5rem;
   color: var(--muted);
