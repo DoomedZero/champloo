@@ -15,6 +15,9 @@
 - Above decsription describes the overall product
 - Please read the champloo.md to understand more about champloo 
 (It's a must)
+- Audio is limited to .m4a and covers to covers.jpg
+(my benchmaxxed demo folder has audio in m4a, and if you have your own try yours-)
+- If you have m4a files with metadata in them, please try them and give a feedback.
 - AI was used to make champloo.py and later script fragments (In website- gemini)
 
 ### How to run?
