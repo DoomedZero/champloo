@@ -10,7 +10,7 @@
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
 
-  <link rel="stylesheet" href="src/css/tmp.css">
+  <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/bev.css">
 </head>
 
@@ -20,6 +20,7 @@
       champloo
       <span id="library-meta" class="meta">loading</span>
     </div>
+
     <button type="button" id="theme-toggle" class="btn"></button>
   </header>
 
@@ -28,6 +29,9 @@
 
   <section id="player" hidden>
     <main>
+
+      <button type="button" id="back-btn">Back</button>
+      
       <section>
         <div class="cover">
           <img id="cover-img">
@@ -50,16 +54,7 @@
       </section>
 
       <aside>
-        <header>
-          <span class="album">champloo</span>
-
-          <div class="util">
-            <button type="button" id="back-btn">Back</button>
-          </div>
-        </header>
-
         <ul class="queue" id="queue"></ul>
-
       </aside>
   </section>
 

@@ -7,7 +7,6 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.5rem;
-    background: var(--bg);
     border-bottom: 1px solid var(--line);
 }
 
@@ -51,11 +50,9 @@
     width: 100%;
     padding: 0;
     background: transparent;
-    color: var(--ink);
     border-radius: var(--radius);
     text-align: left;
     cursor: pointer;
-    font: inherit;
 }
 
 .card:hover,
