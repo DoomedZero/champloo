@@ -38,7 +38,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 1.25rem;
-    padding: 1.5rem;
+    padding: 1rem;
 }
 
 .grid[hidden] {
@@ -99,6 +99,7 @@
 .card-body {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     gap: 0.35rem;
     padding: 0.85rem;
 }
@@ -140,6 +141,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+#mini-title:hover {
+    text-decoration: underline;
 }
 
 

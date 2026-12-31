@@ -30,8 +30,8 @@ backBtn.addEventListener('click', () => {
   gridEl.hidden = false;
 })
 
-const mini = document.getElementById('mini');
-mini.addEventListener('click', () => {
+const miniTitle = document.getElementById('mini-title');
+miniTitle.addEventListener('click', () => {
   document.getElementById('player').hidden = false;
   gridEl.hidden = true;
 });

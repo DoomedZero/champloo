@@ -36,13 +36,13 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
     gap: 28px;
-    padding: 1rem 1.5rem;
+    padding: 0.5rem 1rem;
 }
 
 #player #back-btn {
     position: absolute;
     left: 24px;
-    top: 100px;
+    top: 95px;
 }
 
 #player section {
@@ -136,9 +136,6 @@ button {
     text-transform: capitalize;
     width: 80px;
     user-select: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
 #player .track-btn {

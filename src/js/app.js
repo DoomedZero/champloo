@@ -14,7 +14,7 @@ const transportEls = document.querySelectorAll('.transport');
 const toggleUses = document.querySelectorAll('.tgl');
 
 const miniTitle = document.getElementById('mini-title');
-const miniToggle = document.getElementById('mini-toggle');
+const stopPropagation = document.querySelectorAll('.stprp');
 
 const state = {
     albums: [],
@@ -190,9 +190,8 @@ function playPrev() {
 
 transportEls.forEach((el) => {
     el?.addEventListener('click', (e) => {
+        console.log(transportEls)
         const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-
         const action = btn.dataset.action;
         if (action === 'toggle') togglePlay();
         else if (action === 'next') playNext();
@@ -270,10 +269,5 @@ export function selectAlbum(index) {
 
     loadTrack(0, true);
 }
-
-miniToggle.addEventListener('click', (event) => {
-    event.stopPropagation();
-    togglePlay();
-})
 
 renderNowPlaying();

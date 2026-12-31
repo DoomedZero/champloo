@@ -23,7 +23,11 @@
       <span id="library-meta" class="meta">loading</span>
     </div>
 
-    <button type="button" id="theme-toggle" class="btn"></button>
+    <button type="button" id="theme-toggle" class="btn">
+      <svg width="24" height="24" fill="currentColor">
+        <use id="theme-icon-use" href="src/icons.svg#moon-icon"></use>
+      </svg>
+    </button>
   </header>
 
   <main id="status" class="status" role="status"></main>
@@ -53,19 +57,19 @@
 
         <div class="transport">
 
-          <button class="control" type="button" data-action="prev" aria-label="Previous track">
+          <button type="button" data-action="prev" aria-label="Previous track">
             <svg width="24" height="24" fill="currentColor">
               <use href="src/icons.svg#prev-icon"></use>
             </svg>
           </button>
 
-          <button class="control" type="button" data-action="toggle">
+          <button type="button" data-action="toggle">
             <svg class="icon-play" width="24" height="24" fill="currentColor">
               <use class="tgl" href="src/icons.svg#play-icon"></use>
             </svg>
           </button>
 
-          <button class="control" type="button" data-action="next" aria-label="Next track">
+          <button type="button" data-action="next" aria-label="Next track">
             <svg width="24" height="24" fill="currentColor">
               <use href="src/icons.svg#next-icon"></use>
             </svg>
@@ -87,19 +91,19 @@
     <span id="mini-title"></span>
 
     <div class="transport">
-      <button class="control" type="button" data-action="prev">
+      <button type="button" data-action="prev">
         <svg width="24" height="24" fill="currentColor">
           <use href="src/icons.svg#prev-icon"></use>
         </svg>
       </button>
 
-      <button class="control" id="mini-toggle" type="button" data-action="toggle">
+      <button type="button" data-action="toggle">
         <svg class="icon-play" width="24" height="24" fill="currentColor">
           <use class="tgl" href="src/icons.svg#play-icon"></use>
         </svg>
       </button>
 
-      <button class="control" type="button" data-action="next">
+      <button type="button" data-action="next">
         <svg width="24" height="24" fill="currentColor">
           <use href="src/icons.svg#next-icon"></use>
         </svg>
