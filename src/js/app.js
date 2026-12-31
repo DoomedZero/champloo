@@ -11,7 +11,7 @@ const scrubber = document.getElementById('scrubber');
 
 const audio = new Audio();
 const transportEls = document.querySelectorAll('.transport');
-const toggleBtns = document.querySelectorAll('[data-action="toggle"]');
+const toggleUses = document.querySelectorAll('.tgl');
 
 const miniTitle = document.getElementById('mini-title');
 const miniToggle = document.getElementById('mini-toggle');
@@ -110,8 +110,9 @@ const renderNowPlaying = () => {
 
 const updateToggleButton = () => {
 
-    toggleBtns.forEach((btn) => {
-        btn.classList.toggle("is-playing", state.isPlaying);
+    toggleUses.forEach((use) => {
+        const iconName = state.isPlaying ? "pause-icon" : "play-icon";
+        use.setAttribute("href", `src/icons.svg#${iconName}`);
     })
 };
 

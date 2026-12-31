@@ -206,14 +206,8 @@ button {
     border: none;
 }
 
-.icon-pause {
-    display: none;
-}
-
-[data-action="toggle"].is-playing .icon-play {
-    display: none;
-}
-
-[data-action="toggle"].is-playing .icon-pause {
-    display: block;
+.ctl {
+    width: max-content;
+    aspect-ratio: 1;
+    padding: 0.5rem;
 }
