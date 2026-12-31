@@ -1,0 +1,236 @@
+:root[data-theme="dark"] {
+    --bg: #0d0d0f;
+    --surface: #141418;
+    --ink: #e8e6e3;
+    --ink-muted: #8f8c86;
+    --line: rgba(232, 230, 227, 0.12);
+    --radius: 0px;
+    --accent: #7ea0ea;
+}
+
+:root[data-theme="light"] {
+    --bg: #e8e6e3;
+    --surface: rgb(193, 193, 226);
+    --ink: #0d0d0f;
+    --ink-muted: #32312f;
+    --line: rgba(48, 48, 48, 0.12);
+    --radius: 0px;
+    --accent: #2563EB;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0px;
+    padding: 0px;
+    height: 100vh;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#player main {
+    height: calc(100vh - 76px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+    gap: 28px;
+    padding: 28px 32px;
+}
+
+#player section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+#player .cover {
+    width: min(44vh, 100%);
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+#player .cover div,
+#player img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#player .cover div {
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    background: radial-gradient(circle at 30% 25%, #7668c5, var(--surface) 70%);
+    letter-spacing: 0.14em;
+}
+
+#player .meta {
+    text-align: center;
+    max-width: 36ch;
+}
+
+#player .track-title {
+    font-size: clamp(1.35rem, 2.4vw, 2.4rem);
+    font-weight: 500;
+}
+
+#player .track-artist {
+    margin-top: 6px;
+    color: var(--ink-muted);
+    font-size: clamp(0.95rem, 1.3vw, 1.25rem);
+}
+
+#player .scrubber {
+    --progress: 0%;
+    width: min(44vh, 100%);
+    height: 2px;
+    padding: 8px 0;
+    box-sizing: content-box;
+    background: linear-gradient(to right,
+            var(--ink) var(--progress),
+            var(--line) var(--progress));
+    background-clip: content-box;
+    cursor: pointer;
+}
+
+#player .transport {
+    display: flex;
+    gap: 12px;
+}
+
+#player aside {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+}
+
+#player header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+#player .album {
+    letter-spacing: 0.12em;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+}
+
+#player .util {
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font: inherit;
+    cursor: pointer;
+    text-transform: capitalize;
+    width: 100px;
+    text-align: center;
+}
+
+#player .queue {
+    list-style: none;
+    overflow-y: auto;
+    flex: 1;
+}
+
+#player .track-btn {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 15px 12px;
+    color: var(--ink-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+#player .track-btn:hover {
+    background: rgba(232, 230, 227, 0.03);
+    color: var(--ink);
+    outline: none;
+}
+
+#player .track-num {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.65;
+}
+
+#player .track-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#player .track-status {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+}
+
+#player .track-btn.is-active {
+    color: var(--ink);
+    background: rgba(232, 230, 227, 0.04);
+}
+
+#player .track-btn.is-active .track-num {
+    opacity: 1;
+}
+
+#player .track-btn.is-playing .track-status {
+    color: var(--ink);
+}
+
+#player #cover-fallback[hidden],
+#player #cover-img[hidden] {
+    display: none !important;
+}
+
+/* Queue scrollbar (Chromium / TV / WebKit + Firefox) */
+#player #queue {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    scrollbar-gutter: stable;
+}
+
+#player #queue::-webkit-scrollbar {
+    width: 6px;
+}
+
+#player #queue::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#player #queue::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+
+#player #queue::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.36);
+}

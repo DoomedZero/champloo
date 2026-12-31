@@ -18,11 +18,16 @@ const openAlbumInPlayer = (album, index) => {
   };
   sessionStorage.setItem('champloo:selectedAlbum', JSON.stringify(payload));
 
-  // Works when you later swap bev.html -> index.html and route to your player view
-  const target = new URL('./player.html', window.location.href);
-  target.hash = `album=${encodeURIComponent(String(index))}`;
-  window.location.href = target.href;
+  document.getElementById('player').hidden = false;
+  gridEl.hidden = true;
+  loadAlbumFromManifest();
 };
+
+const backBtn = document.getElementById('back-btn');
+backBtn.addEventListener('click', () => {
+  document.getElementById('player').hidden = true;
+  gridEl.hidden = false;
+})
 
 const renderAlbums = (albums) => {
   gridEl.replaceChildren();
@@ -89,7 +94,6 @@ const renderAlbums = (albums) => {
 
   gridEl.append(fragment);
 
-  // TV / D-pad friendly initial focus
   const firstCard = gridEl.querySelector('.card');
   if (firstCard) firstCard.focus({ preventScroll: true });
 };
