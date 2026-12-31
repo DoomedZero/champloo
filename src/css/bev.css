@@ -82,13 +82,13 @@
 .cover-fallback {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    color: var(--ink-muted);
     font-size: 1rem;
     letter-spacing: 0.12em;
     text-transform: lowercase;
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    background: radial-gradient(circle at 30% 25%, #7668c5, var(--surface) 70%);
 }
 
 .cover-wrap img:not([data-failed="true"])+.cover-fallback {
