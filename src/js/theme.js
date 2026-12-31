@@ -1,7 +1,8 @@
 const root = document.documentElement;
 const themeButton = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon-use');
 
-themeButton.textContent = root.dataset.theme || 'dark';
+themeIcon.setAttribute("href", `src/icons.svg#${root.dataset.theme || 'dark'}-icon`);
 
 themeButton.addEventListener('click', () => {
     const currentTheme = root.getAttribute('data-theme');
@@ -9,5 +10,5 @@ themeButton.addEventListener('click', () => {
 
     root.setAttribute('data-theme', newTheme);
     localStorage.setItem('theme', newTheme);
-    themeButton.textContent = newTheme ;
+    themeIcon.setAttribute("href", `src/icons.svg#${newTheme}-icon`);
 });

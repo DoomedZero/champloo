@@ -32,11 +32,11 @@ body {
 }
 
 #player main {
-    height: calc(100vh - 76px);
+    height: calc(100vh - 78px);
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
     gap: 28px;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem;
 }
 
 #player #back-btn {
@@ -207,4 +207,7 @@ button {
     width: max-content;
     aspect-ratio: 1;
     padding: 0.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
