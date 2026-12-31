@@ -19,7 +19,7 @@ const openAlbumInPlayer = (album, index) => {
     manifestUrl: MANIFEST_URL.href,
   };
   sessionStorage.setItem('champloo:selectedAlbum', JSON.stringify(payload));
-  
+
   document.getElementById('player').hidden = false;
   gridEl.hidden = true;
 
@@ -34,6 +34,17 @@ const backBtn = document.getElementById('back-btn');
 backBtn.addEventListener('click', () => {
   document.getElementById('player').hidden = true;
   gridEl.hidden = false;
+})
+
+const mini = document.getElementById('mini');
+mini.addEventListener('click', () => {
+  document.getElementById('player').hidden = false;
+  gridEl.hidden = true;
+
+  if (loadedAlbum != payload.index) {
+    loadedAlbum = payload.index;
+    loadAlbumFromManifest();
+  }
 })
 
 const renderAlbums = (albums) => {

@@ -9,7 +9,7 @@
 
 :root[data-theme="light"] {
     --bg: #e8e6e3;
-    --surface: rgb(193, 193, 226);
+    --surface: rgb(212, 212, 228);
     --ink: #0d0d0f;
     --ink-muted: #32312f;
     --line: rgba(48, 48, 48, 0.12);

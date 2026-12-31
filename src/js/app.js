@@ -15,6 +15,9 @@ const audio = new Audio();
 const transportEl = document.querySelector('.transport');
 const toggleBtn = transportEl?.querySelector('[data-action="toggle"]');
 
+const miniTitle = document.getElementById('mini-title');
+const miniToggle = document.getElementById('mini-toggle');
+
 const state = {
     tracks: [],
     currentIndex: -1,
@@ -91,6 +94,7 @@ const renderNowPlaying = () => {
 
     if (!track) {
         trackTitle.textContent = 'No track selected';
+        miniTitle.textContent = 'No track selected';
         trackArtist.textContent = 'Pick an album from library';
         coverFallback.textContent = 'champloo';
         setCover(null);
@@ -98,15 +102,18 @@ const renderNowPlaying = () => {
     }
 
     trackTitle.textContent = track.title;
+    miniTitle.textContent = track.title;
     coverFallback.textContent = track.title || 'champloo';
     trackArtist.textContent = track.artist || '';
     setCover(track.coverUrl);
 };
 
 const updateToggleButton = () => {
-    if (!toggleBtn) return;
+
     toggleBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
     toggleBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
+
+    miniToggle.textContent = state.isPlaying ? 'Pause' : 'Play';
 };
 
 const loadTrack = (index, autoplay = false) => {
@@ -282,5 +289,10 @@ const loadAlbumFromManifest = async () => {
     loadTrack(0, true);
     return true;
 };
+
+miniToggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    togglePlay();
+})
 
 renderNowPlaying();
