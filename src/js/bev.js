@@ -1,4 +1,4 @@
-import { loadAlbumFromManifest } from './app.js';
+import { setAlbums, selectAlbum } from './app.js';
 
 const LIBRARY_BASE = new URL('/library/', window.location.origin);
 const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
@@ -12,17 +12,15 @@ const resolveLibraryPath = (relPath) => {
   return new URL(relPath.replace(/^\/+/, ''), LIBRARY_BASE).href;
 };
 
-const openAlbumInPlayer = async (index) => {
+const openAlbumInPlayer = (index) => {
   try {
-    const loaded = await loadAlbumFromManifest(index);
-
-    if (!loaded) return;
+    selectAlbum(index);
 
     document.getElementById('player').hidden = false;
     gridEl.hidden = true;
 
   } catch (err) {
-    statusEl.textContent = `Could not load album (${err.message}).`;
+    statusEl.textContent = err.message;
   }
 };
 
@@ -115,6 +113,7 @@ const loadLibrary = async () => {
     const data = await res.json();
     const albums = Array.isArray(data?.albums) ? data.albums : [];
 
+    setAlbums(albums);
     renderAlbums(albums);
   } catch (err) {
     metaEl.textContent = 'server offline';

@@ -57,14 +57,13 @@
 
 .card:hover,
 .card:focus-visible {
-    outline: 3px solid var(--ink-muted);
+    outline: 2px solid var(--ink-muted);
 }
 
 .cover-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: #141414;
     overflow: hidden;
 }
 
@@ -73,6 +72,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .cover-wrap img[data-failed="true"] {

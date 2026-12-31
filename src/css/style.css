@@ -4,16 +4,16 @@
     --ink: #e8e6e3;
     --ink-muted: #8f8c86;
     --line: rgba(232, 230, 227, 0.12);
-    --radius: 0px;
+    --radius: 0.5rem;
 }
 
 :root[data-theme="light"] {
-    --bg: #e8e6e3;
-    --surface: rgb(212, 212, 228);
+    --bg: rgb(255, 255, 255);
+    --surface: rgb(245, 245, 245);
     --ink: #0d0d0f;
     --ink-muted: #32312f;
     --line: rgba(48, 48, 48, 0.12);
-    --radius: 0px;
+    --radius: 0.5rem;
 }
 
 * {

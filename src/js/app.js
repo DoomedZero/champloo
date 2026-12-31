@@ -1,6 +1,4 @@
 const LIBRARY_BASE = new URL('/library/', window.location.origin);
-const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
-const SELECTED_ALBUM_KEY = 'champloo:selectedAlbum';
 
 const queue = document.getElementById('queue');
 
@@ -19,11 +17,10 @@ const miniTitle = document.getElementById('mini-title');
 const miniToggle = document.getElementById('mini-toggle');
 
 const state = {
-    activeAlbumIndex: null,
-    albumCount: 0,
+    albums: [],
+    activeAlbumIndex: -1,
     tracks: [],
-    currentIndex: -1,
-    isPlaying: false
+    currentIndex: -1
 };
 
 const resolveLibraryUrl = (relPath) => {
@@ -159,8 +156,7 @@ function togglePlay() {
     }
 }
 
-async function playNext() {
-
+function playNext() {
     if (!state.tracks.length) return;
 
     const nextTrack = state.currentIndex + 1;
@@ -172,20 +168,14 @@ async function playNext() {
 
     const nextAlbum = state.activeAlbumIndex + 1;
 
-    if (nextAlbum >= state.albumCount) {
-        state.isPlaying = false;
-        updateToggleButton();
-        renderQueue();
+    if (nextAlbum < state.albums.length) {
+        selectAlbum(nextAlbum);
         return;
     }
 
-    try {
-        await loadAlbumFromManifest(nextAlbum);
-    } catch (err) {
-        console.error('Could not load next album:', err);
-        state.isPlaying = false;
-        updateToggleButton();
-    }
+    audio.pause();
+    renderQueue();
+    updateToggleButton();
 }
 
 function playPrev() {
@@ -219,7 +209,7 @@ audio.addEventListener('pause', () => {
     updateToggleButton();
 });
 
-audio.addEventListener('ended', playNext());
+audio.addEventListener('ended', playNext);
 
 let isScrubbing = false;
 
@@ -273,69 +263,42 @@ const finishScrub = (e) => {
 scrubber?.addEventListener('pointerup', finishScrub);
 scrubber?.addEventListener('pointercancel', finishScrub);
 
-const getRequestedAlbumIndex = () => {
-    const hashMatch = window.location.hash.match(/album=(\d+)/);
-    if (hashMatch) return Number(hashMatch[1]);
+export function setAlbums(albums) {
+    state.albums = Array.isArray(albums) ? albums : [];
+}
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('album')) return Number(params.get('album'));
+export function selectAlbum(index) {
+    const album = state.albums[index];
 
-    const rawSaved = sessionStorage.getItem(SELECTED_ALBUM_KEY);
-    if (rawSaved) {
-        try {
-            const parsed = JSON.parse(rawSaved);
-            if (typeof parsed?.index === 'number') return parsed.index;
-        } catch { }
-    }
-    return 0;
-};
-
-let albumLoadVersion = 0;
-
-export const loadAlbumFromManifest = async (requestedIndex) => {
-    const requestVersion = ++albumLoadVersion;
-    const albumIndex = Number(requestedIndex);
-
-    if (!Number.isInteger(albumIndex) || albumIndex < 0) {
-        throw new Error('Invalid album index.');
-    }
-    if (
-        state.activeAlbumIndex === albumIndex &&
-        state.tracks.length
-    ) {
-        return true;
-    }
-    const res = await fetch(MANIFEST_URL, {
-        cache: 'no-store'
-    });
-    if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    const albums = Array.isArray(data?.albums) ? data.albums : [];
-    const album = albums[albumIndex];
     if (!album) {
         throw new Error('Album not found.');
     }
-    const albumCoverUrl = resolveLibraryUrl(album.cover);
-    const tracks = (album.tracks || []).map((t) => ({
-        url: resolveLibraryUrl(t.src),
-        artist: t.artist || 'Unknown',
-        title: t.title || 'Untitled',
-        coverUrl: albumCoverUrl
-    }));
+
+    // Don't restart an album that's already loaded.
+    if (index === state.activeAlbumIndex && state.tracks.length) {
+        return;
+    }
+
+    const coverUrl = resolveLibraryUrl(album.cover);
+
+    const tracks = (album.tracks || [])
+        .map(track => ({
+            url: resolveLibraryUrl(track.src),
+            artist: track.artist || 'Unknown',
+            title: track.title || 'Untitled',
+            coverUrl
+        }))
+        .filter(track => track.url);
+
     if (!tracks.length) {
-        throw new Error('This album has no tracks.');
+        throw new Error('No playable tracks in this album.');
     }
-    if (requestVersion !== albumLoadVersion) {
-        return false;
-    }
-    state.albumCount = albums.length;
-    state.activeAlbumIndex = albumIndex;
+
+    state.activeAlbumIndex = index;
     state.tracks = tracks;
+
     loadTrack(0, true);
-    return true;
-};
+}
 
 miniToggle.addEventListener('click', (event) => {
     event.stopPropagation();

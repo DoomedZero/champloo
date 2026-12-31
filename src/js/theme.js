@@ -1,7 +1,7 @@
 const root = document.documentElement;
 const themeButton = document.getElementById('theme-toggle');
 
-themeButton.textContent = savedTheme === 'dark' ? 'dark' : 'light';
+themeButton.textContent = root.dataset.theme || 'dark';
 
 themeButton.addEventListener('click', () => {
     const currentTheme = root.getAttribute('data-theme');
