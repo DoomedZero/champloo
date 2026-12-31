@@ -86,6 +86,7 @@ body {
     font-size: clamp(1.35rem, 2.4vw, 2.4rem);
     font-weight: 500;
     color: var(--ink);
+    text-transform: capitalize;
 }
 
 #player .track-artist {
@@ -104,9 +105,9 @@ body {
     cursor: pointer;
 }
 
-#player .transport {
+.transport {
     display: flex;
-    gap: 12px;
+    gap: 2px;
 }
 
 #player aside {
@@ -134,8 +135,10 @@ button {
     cursor: pointer;
     text-transform: capitalize;
     width: 80px;
-    text-align: center;
     user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 #player .track-btn {
@@ -194,4 +197,23 @@ button {
 #player #cover-fallback[hidden],
 #player #cover-img[hidden] {
     display: none !important;
+}
+
+.transport button {
+    width: max-content;
+    aspect-ratio: 1;
+    padding: 0.5rem;
+    border: none;
+}
+
+.icon-pause {
+    display: none;
+}
+
+[data-action="toggle"].is-playing .icon-play {
+    display: none;
+}
+
+[data-action="toggle"].is-playing .icon-pause {
+    display: block;
 }

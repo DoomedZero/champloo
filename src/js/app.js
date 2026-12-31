@@ -10,8 +10,8 @@ const trackArtist = document.getElementById('track-artist');
 const scrubber = document.getElementById('scrubber');
 
 const audio = new Audio();
-const transportEl = document.querySelector('.transport');
-const toggleBtn = transportEl?.querySelector('[data-action="toggle"]');
+const transportEls = document.querySelectorAll('.transport');
+const toggleBtns = document.querySelectorAll('[data-action="toggle"]');
 
 const miniTitle = document.getElementById('mini-title');
 const miniToggle = document.getElementById('mini-toggle');
@@ -110,10 +110,9 @@ const renderNowPlaying = () => {
 
 const updateToggleButton = () => {
 
-    toggleBtn.textContent = state.isPlaying ? 'Pause' : 'Play';
-    toggleBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
-
-    miniToggle.textContent = state.isPlaying ? 'Pause' : 'Play';
+    toggleBtns.forEach((btn) => {
+        btn.classList.toggle("is-playing", state.isPlaying);
+    })
 };
 
 const loadTrack = (index, autoplay = false) => {
@@ -188,15 +187,17 @@ function playPrev() {
     loadTrack((state.currentIndex - 1 + state.tracks.length) % state.tracks.length, true);
 }
 
-transportEl?.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
+transportEls.forEach((el) => {
+    el?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
 
-    const action = btn.dataset.action;
-    if (action === 'toggle') togglePlay();
-    else if (action === 'next') playNext();
-    else if (action === 'prev') playPrev();
-});
+        const action = btn.dataset.action;
+        if (action === 'toggle') togglePlay();
+        else if (action === 'next') playNext();
+        else if (action === 'prev') playPrev();
+    });
+})
 
 audio.addEventListener('play', () => {
     state.isPlaying = true;
@@ -242,11 +243,11 @@ export function selectAlbum(index) {
     }
 
     if (index === state.activeAlbumIndex && state.tracks.length) {
-    if (audio.paused) {
-        togglePlay();
+        if (audio.paused) {
+            togglePlay();
+        }
+        return;
     }
-    return;
-}
 
     const coverUrl = resolveLibraryUrl(album.cover);
 

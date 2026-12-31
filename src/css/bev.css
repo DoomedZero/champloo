@@ -16,6 +16,7 @@
     gap: 1rem;
     font-weight: 500;
     font-size: 24px;
+    user-select: none;
 }
 
 .meta {
@@ -125,11 +126,22 @@
     padding: 0.5rem;
     padding-left: 1rem;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
     gap: 20px;
     cursor: pointer;
+    text-transform: capitalize;
+    width: 300px;
+    overflow-x: hidden;
 }
+
+#mini-title {
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 
 #mini[hidden]{
     display: none !important;
