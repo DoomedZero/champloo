@@ -19,6 +19,8 @@ const miniTitle = document.getElementById('mini-title');
 const miniToggle = document.getElementById('mini-toggle');
 
 const state = {
+    activeAlbumIndex: null,
+    albumCount: 0,
     tracks: [],
     currentIndex: -1,
     isPlaying: false
@@ -157,9 +159,33 @@ function togglePlay() {
     }
 }
 
-function playNext() {
+async function playNext() {
+
     if (!state.tracks.length) return;
-    loadTrack((state.currentIndex + 1) % state.tracks.length, true);
+
+    const nextTrack = state.currentIndex + 1;
+
+    if (nextTrack < state.tracks.length) {
+        loadTrack(nextTrack, true);
+        return;
+    }
+
+    const nextAlbum = state.activeAlbumIndex + 1;
+
+    if (nextAlbum >= state.albumCount) {
+        state.isPlaying = false;
+        updateToggleButton();
+        renderQueue();
+        return;
+    }
+
+    try {
+        await loadAlbumFromManifest(nextAlbum);
+    } catch (err) {
+        console.error('Could not load next album:', err);
+        state.isPlaying = false;
+        updateToggleButton();
+    }
 }
 
 function playPrev() {
@@ -193,7 +219,7 @@ audio.addEventListener('pause', () => {
     updateToggleButton();
 });
 
-audio.addEventListener('ended', playNext);
+audio.addEventListener('ended', playNext());
 
 let isScrubbing = false;
 
@@ -264,28 +290,49 @@ const getRequestedAlbumIndex = () => {
     return 0;
 };
 
-const loadAlbumFromManifest = async () => {
-    const res = await fetch(MANIFEST_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+let albumLoadVersion = 0;
 
+export const loadAlbumFromManifest = async (requestedIndex) => {
+    const requestVersion = ++albumLoadVersion;
+    const albumIndex = Number(requestedIndex);
+
+    if (!Number.isInteger(albumIndex) || albumIndex < 0) {
+        throw new Error('Invalid album index.');
+    }
+    if (
+        state.activeAlbumIndex === albumIndex &&
+        state.tracks.length
+    ) {
+        return true;
+    }
+    const res = await fetch(MANIFEST_URL, {
+        cache: 'no-store'
+    });
+    if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+    }
     const data = await res.json();
     const albums = Array.isArray(data?.albums) ? data.albums : [];
-    if (!albums.length) return false;
-
-    const rawIndex = getRequestedAlbumIndex();
-    const albumIndex = Math.min(Math.max(Number.isFinite(rawIndex) ? rawIndex : 0, 0), albums.length - 1);
     const album = albums[albumIndex];
+    if (!album) {
+        throw new Error('Album not found.');
+    }
     const albumCoverUrl = resolveLibraryUrl(album.cover);
-
-    state.tracks = (album.tracks || []).map((t) => ({
+    const tracks = (album.tracks || []).map((t) => ({
         url: resolveLibraryUrl(t.src),
         artist: t.artist || 'Unknown',
         title: t.title || 'Untitled',
         coverUrl: albumCoverUrl
     }));
-
-    if (!state.tracks.length) return false;
-
+    if (!tracks.length) {
+        throw new Error('This album has no tracks.');
+    }
+    if (requestVersion !== albumLoadVersion) {
+        return false;
+    }
+    state.albumCount = albums.length;
+    state.activeAlbumIndex = albumIndex;
+    state.tracks = tracks;
     loadTrack(0, true);
     return true;
 };

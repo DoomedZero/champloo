@@ -1,3 +1,5 @@
+import { loadAlbumFromManifest } from './app.js';
+
 const LIBRARY_BASE = new URL('/library/', window.location.origin);
 const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
 
@@ -5,29 +7,23 @@ const gridEl = document.getElementById('grid');
 const metaEl = document.getElementById('library-meta');
 const statusEl = document.getElementById('status');
 
-let loadedAlbum = null;
-
 const resolveLibraryPath = (relPath) => {
   if (!relPath) return '';
   return new URL(relPath.replace(/^\/+/, ''), LIBRARY_BASE).href;
 };
 
-const openAlbumInPlayer = (album, index) => {
-  const payload = {
-    index,
-    album: album.album,
-    manifestUrl: MANIFEST_URL.href,
-  };
-  sessionStorage.setItem('champloo:selectedAlbum', JSON.stringify(payload));
+const openAlbumInPlayer = async (index) => {
+  try {
+    const loaded = await loadAlbumFromManifest(index);
 
-  document.getElementById('player').hidden = false;
-  gridEl.hidden = true;
+    if (!loaded) return;
 
-  if (loadedAlbum != payload.index) {
-    loadedAlbum = payload.index;
-    loadAlbumFromManifest();
+    document.getElementById('player').hidden = false;
+    gridEl.hidden = true;
+
+  } catch (err) {
+    statusEl.textContent = `Could not load album (${err.message}).`;
   }
-
 };
 
 const backBtn = document.getElementById('back-btn');
@@ -40,12 +36,7 @@ const mini = document.getElementById('mini');
 mini.addEventListener('click', () => {
   document.getElementById('player').hidden = false;
   gridEl.hidden = true;
-
-  if (loadedAlbum != payload.index) {
-    loadedAlbum = payload.index;
-    loadAlbumFromManifest();
-  }
-})
+});
 
 const renderAlbums = (albums) => {
   gridEl.replaceChildren();
@@ -106,7 +97,7 @@ const renderAlbums = (albums) => {
     body.append(title, count);
     btn.append(coverWrap, body);
 
-    btn.addEventListener('click', () => openAlbumInPlayer(album, index));
+    btn.addEventListener('click', () => openAlbumInPlayer(index));
     fragment.append(btn);
   });
 

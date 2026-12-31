@@ -138,6 +138,7 @@ button {
     text-transform: capitalize;
     width: 80px;
     text-align: center;
+    user-select: none;
 }
 
 #player .track-btn {
