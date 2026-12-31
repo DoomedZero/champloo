@@ -284,6 +284,3 @@ const loadAlbumFromManifest = async () => {
 };
 
 renderNowPlaying();
-loadAlbumFromManifest().catch((err) => {
-    console.warn('Manifest load skipped:', err);
-});
