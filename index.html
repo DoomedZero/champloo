@@ -5,11 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>champloo</title>
+  
   <script>
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
 
+  <link rel="stylesheet" href="src/css/set.css">
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/bev.css">
 </head>
@@ -43,7 +45,7 @@
           <p id="track-artist" class="track-artist"></p>
         </div>
 
-        <div class="scrubber" role="slider" id="scrubber"></div>
+        <input type="range" id="scrubber" min="0" max="1000" value="0" step="1" aria-label="Track progress">
 
         <div class="transport">
           <button type="button" data-action="prev" aria-label="Previous track">Prev</button>

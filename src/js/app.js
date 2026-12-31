@@ -20,7 +20,8 @@ const state = {
     albums: [],
     activeAlbumIndex: -1,
     tracks: [],
-    currentIndex: -1
+    currentIndex: -1,
+    isPlaying: false
 };
 
 const resolveLibraryUrl = (relPath) => {
@@ -211,57 +212,23 @@ audio.addEventListener('pause', () => {
 
 audio.addEventListener('ended', playNext);
 
-let isScrubbing = false;
+const updateScrubber = () => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
 
-const setScrubberProgress = (ratio) => {
-    const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
-    scrubber?.style.setProperty('--progress', `${(clamped * 100).toFixed(2)}%`);
+    const progress = (audio.currentTime / audio.duration) * 1000;
+
+    scrubber.value = progress;
+    scrubber.style.setProperty('--progress', `${progress / 10}%`);
 };
 
-audio.addEventListener('timeupdate', () => {
-    if (isScrubbing || !audio.duration) return;
-    setScrubberProgress(audio.currentTime / audio.duration);
+audio.addEventListener('timeupdate', updateScrubber);
+audio.addEventListener('loadedmetadata', updateScrubber);
+
+scrubber.addEventListener('input', () => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+
+    audio.currentTime = (scrubber.value / 1000) * audio.duration;
 });
-
-audio.addEventListener('loadedmetadata', () => {
-    setScrubberProgress(0);
-});
-
-const seekFromClientX = (clientX, commit = false) => {
-    if (!scrubber) return;
-    const rect = scrubber.getBoundingClientRect();
-
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    setScrubberProgress(ratio);
-
-    if (commit && Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = ratio * audio.duration;
-    }
-};
-
-scrubber?.addEventListener('pointerdown', (e) => {
-    if (!state.tracks.length) return;
-    isScrubbing = true;
-    scrubber.setPointerCapture(e.pointerId);
-    seekFromClientX(e.clientX, false);
-});
-
-scrubber?.addEventListener('pointermove', (e) => {
-    if (!isScrubbing) return;
-    seekFromClientX(e.clientX, false);
-});
-
-const finishScrub = (e) => {
-    if (!isScrubbing) return;
-    isScrubbing = false;
-    if (scrubber?.hasPointerCapture(e.pointerId)) {
-        scrubber.releasePointerCapture(e.pointerId);
-    }
-    seekFromClientX(e.clientX, true);
-};
-
-scrubber?.addEventListener('pointerup', finishScrub);
-scrubber?.addEventListener('pointercancel', finishScrub);
 
 export function setAlbums(albums) {
     state.albums = Array.isArray(albums) ? albums : [];
@@ -274,10 +241,12 @@ export function selectAlbum(index) {
         throw new Error('Album not found.');
     }
 
-    // Don't restart an album that's already loaded.
     if (index === state.activeAlbumIndex && state.tracks.length) {
-        return;
+    if (audio.paused) {
+        togglePlay();
     }
+    return;
+}
 
     const coverUrl = resolveLibraryUrl(album.cover);
 
