@@ -9,9 +9,9 @@
 
 #### v1 SS
 
-![Home Screen](src/img/1.png)
+![Home Screen](src/img/V12.png)
 
-![Album Playing](src/img/2.png)
+![Album Playing](src/img/V12.png)
 
 #### v2 SS
 
