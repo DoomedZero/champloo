@@ -41,7 +41,6 @@ const showPlayer = (show) => {
 const showQueue = (show) => {
   document.querySelector('#player aside').hidden = !show;
   document.querySelector('#player main').classList.toggle('with-queue', show);
-  localStorage.setItem('queue', show ? 'open' : 'closed');
 };
 
 const queueButton = document.getElementById('queue-button');
