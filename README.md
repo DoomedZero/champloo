@@ -66,7 +66,7 @@ Cleanup after testing:
 Remove-Item -Recurse -Force "$env:TEMP\champloo_demo_home", "$env:TEMP\champloo_demo_lib"
 ```
 
-- Flags which can be passed:
+### Flags which can be passed:
 
 1. --raw <path>: Scans an unorganized folder, organizes them, and updates library.json
 
@@ -92,6 +92,8 @@ or just simply manage the folder with better "albums in root" configuration
 **v2**
 - auto next album
 - single audio state across all albums.
+- keyboard keys support
+- better UI and SVG icons.
 
 ### Why/How I made it?
 - I wanted to listen to music, my way, so I thought of a "thing" which gets me music
