@@ -202,9 +202,6 @@ button {
     aspect-ratio: 1;
     padding: 0.5rem;
     border: none;
-}
-
-.ctl {
     display: grid;
     place-items: center;
 }
