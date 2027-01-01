@@ -15,9 +15,9 @@
 
 #### v2 SS
 
-![Home Screen](src/img/4.png)
+![Home Screen](src/img/F1.png)
 
-![Album Playing](src/img/3.png)
+![Album Playing](src/img/F2.png)
 
 ### Terra Reviewers:
 - v1 and v2 are made back to back.
