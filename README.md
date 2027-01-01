@@ -30,6 +30,15 @@
 - If you have m4a files with metadata in them, please try them and give a feedback.
 - AI was used to make champloo.py and later script fragments (In website- gemini)
 
+### How to run? (v2)
+
+**Windows:** download `champloo-windows.zip`, extract it, double-click `champloo.exe`.
+If Windows warns you (the app is unsigned), click More info → Run anyway.
+
+**Linux:** extract `champloo-linux.tar.gz`, open a terminal in that folder, run `./champloo`.
+
+The demo opens in your browser. Close the terminal window to stop it.
+
 ### How to run? (v1)
 - You must have python in your system, and the script runs with the standard library only.
 
@@ -75,15 +84,6 @@ Cleanup after testing:
 ```powershell
 Remove-Item -Recurse -Force "$env:TEMP\champloo_demo_home", "$env:TEMP\champloo_demo_lib"
 ```
-
-### How to run? (v2)
-
-**Windows:** download `champloo-windows.zip`, extract it, double-click `champloo.exe`.
-If Windows warns you (the app is unsigned), click More info → Run anyway.
-
-**Linux:** extract `champloo-linux.tar.gz`, open a terminal in that folder, run `./champloo`.
-
-The demo opens in your browser. Close the terminal window to stop it.
 
 ### Flags which can be passed:
 
