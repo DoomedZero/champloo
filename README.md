@@ -30,7 +30,7 @@
 - If you have m4a files with metadata in them, please try them and give a feedback.
 - AI was used to make champloo.py and later script fragments (In website- gemini)
 
-### How to run?
+### How to run? (v1)
 - You must have python in your system, and the script runs with the standard library only.
 
 - Get the release of champloo, as it's the most latest way to run it, but still...
@@ -76,6 +76,15 @@ Cleanup after testing:
 Remove-Item -Recurse -Force "$env:TEMP\champloo_demo_home", "$env:TEMP\champloo_demo_lib"
 ```
 
+### How to run? (v2)
+
+**Windows:** download `champloo-windows.zip`, extract it, double-click `champloo.exe`.
+If Windows warns you (the app is unsigned), click More info → Run anyway.
+
+**Linux:** extract `champloo-linux.tar.gz`, open a terminal in that folder, run `./champloo`.
+
+The demo opens in your browser. Close the terminal window to stop it.
+
 ### Flags which can be passed:
 
 1. --raw <path>: Scans an unorganized folder, organizes them, and updates library.json
@@ -112,3 +121,6 @@ and sorts it and UI that shows it well and plays it well.
 utilities with only standard library.
 - I started with player and loal folder import then made champloo.py and wired it up with home screen.
 and adpated champloo in player.
+
+### Credits:
+- see demo/CREDITS.txt
