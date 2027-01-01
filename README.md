@@ -56,7 +56,7 @@ rm -rf /tmp/champloo_demo_home /tmp/champloo_demo_lib
 3. Run the isolated demo (PowerShell) with this single line command :
 
 ```powershell
-Set-Location "C:\Users\L\Downloads"; $env:USERPROFILE = "$env:TEMP\champloo_demo_home"; New-Item -ItemType Directory -Force -Path $env:USERPROFILE | Out-Null; python -u .\champloo\champloo.py --raw .\champloo-demo --lib "$env:TEMP\champloo_demo_lib" --port 8001
+Set-Location "$env:USERPROFILE\Downloads"; $env:USERPROFILE = "$env:TEMP\champloo_demo_home"; New-Item -ItemType Directory -Force -Path $env:USERPROFILE | Out-Null; python -u .\champloo\champloo.py --raw .\champloo-demo --lib "$env:TEMP\champloo_demo_lib" --port 8001
 ```
 If you extract elsewhere, update the script path, --raw path, or --port (if 8001 is in use).
 
@@ -89,6 +89,9 @@ or just simply manage the folder with better "albums in root" configuration
 - Opens a port to local network and enables streaming
 - Directly opens UI that fits directly into champloo pipeline
 - You can make your own UI too, and specify the location using flags
+**v2**
+- auto next album
+- single audio state across all albums.
 
 ### Why/How I made it?
 - I wanted to listen to music, my way, so I thought of a "thing" which gets me music
