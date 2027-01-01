@@ -7,9 +7,17 @@
 - that you can play directly in a minimal Web UI
 - and local network device with browser can access those music albums.
 
+#### v1 SS
+
 ![Home Screen](src/img/1.png)
 
 ![Album Playing](src/img/2.png)
+
+#### v2 SS
+
+![Home Screen](src/img/4.png)
+
+![Album Playing](src/img/3.png)
 
 ### Terra Reviewers:
 - Above decsription describes the overall product
@@ -89,7 +97,7 @@ or just simply manage the folder with better "albums in root" configuration
 - Opens a port to local network and enables streaming
 - Directly opens UI that fits directly into champloo pipeline
 - You can make your own UI too, and specify the location using flags
-**v2**
+- #### **v2**
 - auto next album
 - single audio state across all albums.
 - keyboard keys support
