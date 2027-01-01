@@ -131,7 +131,6 @@
     align-items: center;
     gap: 20px;
     cursor: pointer;
-    text-transform: capitalize;
     width: 300px;
     overflow-x: hidden;
 }

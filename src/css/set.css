@@ -32,25 +32,25 @@
 
 /* Scrollbar */
 
-#player #queue {
+#player .queue {
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
     scrollbar-gutter: stable;
 }
 
-#player #queue::-webkit-scrollbar {
+#player .queue::-webkit-scrollbar {
     width: 6px;
 }
 
-#player #queue::-webkit-scrollbar-track {
+#player .queue::-webkit-scrollbar-track {
     background: transparent;
 }
 
-#player #queue::-webkit-scrollbar-thumb {
+#player .queue::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.18);
     border-radius: 999px;
 }
 
-#player #queue::-webkit-scrollbar-thumb:hover {
+#player .queue::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.36);
 }
