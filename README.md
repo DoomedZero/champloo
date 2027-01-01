@@ -20,6 +20,8 @@
 ![Album Playing](src/img/3.png)
 
 ### Terra Reviewers:
+- v1 and v2 are made back to back.
+(pls verify which version are you checking, release have them seperated)
 - Above decsription describes the overall product
 - Please read the champloo.md to understand more about champloo 
 (It's a must)

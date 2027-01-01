@@ -13,6 +13,7 @@ import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
 CONFIG_FILE = Path.home() / ".champloo_config.json"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -189,6 +190,12 @@ class ChamplooHandler(SimpleHTTPRequestHandler):
         return super().translate_path(path)
 
     def send_head(self):
+        
+        url = unquote(self.path.split("?", 1)[0].split("#", 1)[0])
+        if not url.startswith("/library/") and any(p.startswith(".") for p in url.split("/")):
+            self.send_error(404, "File not found")
+            return None
+        
         path = self.translate_path(self.path)
         if os.path.isdir(path):
             return super().send_head()
