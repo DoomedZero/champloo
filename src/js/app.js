@@ -102,6 +102,7 @@ const renderNowPlaying = () => {
     miniTitle.textContent = track.title;
     trackArtist.textContent = track.artist || '';
     setCover(track.coverUrl);
+    updateMediaSession(track);
 };
 
 const updatePlayPause = () => {
@@ -224,6 +225,38 @@ scrubber.addEventListener('input', () => {
     if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
 
     audio.currentTime = (scrubber.value / 1000) * audio.duration;
+});
+
+const updateMediaSession = (track) => {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.artist,
+        artwork: track.coverUrl ? [{ src: track.coverUrl }] : []
+    });
+};
+
+if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', togglePlay);
+    navigator.mediaSession.setActionHandler('pause', togglePlay);
+    navigator.mediaSession.setActionHandler('nexttrack', playNext);
+    navigator.mediaSession.setActionHandler('previoustrack', playPrev);
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target === scrubber) return;
+
+    if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) togglePlay();
+    } else if (e.code === 'ArrowRight') audio.currentTime += 5;
+    else if (e.code === 'ArrowLeft') audio.currentTime -= 5;
+    else if (e.code === 'KeyN') playNext();
+    else if (e.code === 'KeyP') playPrev();
+});
+
+document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') e.preventDefault();
 });
 
 export function setAlbums(albums) {
