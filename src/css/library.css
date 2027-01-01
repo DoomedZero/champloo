@@ -1,0 +1,78 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+    padding: 1rem;
+    align-content: start;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border-radius: var(--radius);
+    text-align: left;
+    cursor: pointer;
+}
+
+.card:hover,
+.card:focus-visible {
+    outline: 2px solid var(--ink-muted);
+}
+
+.cover-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+}
+
+.cover-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.cover-wrap img[data-failed="true"] {
+    display: none;
+}
+
+.cover-fallback {
+    position: absolute;
+    inset: 0;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    text-transform: lowercase;
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    background: radial-gradient(circle at 30% 25%, #7668c5, var(--surface) 70%);
+}
+
+.cover-wrap img:not([data-failed="true"])+.cover-fallback {
+    display: none;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    padding: 0.85rem;
+}
+
+.album-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.album-count {
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+}

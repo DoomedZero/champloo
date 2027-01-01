@@ -1,0 +1,81 @@
+.mini-wraper {
+    width: min(100%, 400px);
+    margin: 0 auto;
+}
+
+#mini {
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    background-color: var(--surface);
+    padding: 0.8rem 0.5rem;
+    padding-top: 1rem;
+
+    overflow-x: hidden;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.4fr;
+    place-items: center;
+    position: relative;
+
+    user-select: none;
+}
+
+#mini-title {
+    max-width: 180px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.transport {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#scrubber {
+    --progress: 0%;
+    appearance: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    height: 2px;
+    margin: -6px 0;
+    padding: 0.5rem 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Scrubber as thin line adn without thumb */
+
+#scrubber::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(to right,
+            var(--ink) var(--progress),
+            var(--line) var(--progress));
+}
+
+#scrubber::-moz-range-track {
+    height: 2px;
+    background: var(--line);
+}
+
+#scrubber::-moz-range-progress {
+    height: 2px;
+    background: var(--ink);
+}
+
+#scrubber::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 0;
+    height: 0;
+}
+
+#scrubber::-moz-range-thumb {
+    width: 0;
+    height: 0;
+    border: 0;
+}

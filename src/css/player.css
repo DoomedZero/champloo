@@ -1,46 +1,10 @@
-:root {
-    --radius: 0.5rem;
-}
-
-:root[data-theme="dark"] {
-    --bg: #0d0d0f;
-    --surface: #141418;
-    --ink: #e8e6e3;
-    --ink-muted: #8f8c86;
-    --line: rgba(232, 230, 227, 0.12);
-}
-
-:root[data-theme="light"] {
-    --bg: #fff;
-    --surface: #f5f5f5;
-    --ink: #0d0d0f;
-    --ink-muted: #32312f;
-    --line: rgba(48, 48, 48, 0.12);
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0px;
-    padding: 0px;
-}
-
-body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    transition: background-color 0.2s ease, color 0.2s ease;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-}
-
-[hidden] {
-    display: none !important;
-}
-
 #player main {
     height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    padding: 1.5rem 1rem;
+    user-select: none;
 }
 
 #player section {
@@ -107,17 +71,6 @@ body {
     margin-bottom: 0;
 }
 
-button {
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 10px 16px;
-    font: inherit;
-    cursor: pointer;
-    user-select: none;
-}
-
 #player .track-btn {
     width: 100%;
     display: grid;
@@ -173,4 +126,29 @@ button {
 
 #player main.with-queue {
     grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
+}
+
+/* Scrollbar */
+
+#player .queue {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    scrollbar-gutter: stable;
+}
+
+#player .queue::-webkit-scrollbar {
+    width: 6px;
+}
+
+#player .queue::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#player .queue::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+}
+
+#player .queue::-webkit-scrollbar-thumb:hover {
+    background: var(--line);
 }
