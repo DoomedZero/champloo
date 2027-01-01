@@ -16,6 +16,7 @@ const openAlbumInPlayer = (index) => {
   try {
     selectAlbum(index);
 
+    showPlayer(true);
     document.getElementById('player').hidden = false;
     gridEl.hidden = true;
 
@@ -24,17 +25,24 @@ const openAlbumInPlayer = (index) => {
   }
 };
 
+const homeAlbumIcon = document.getElementById('home-album-icon');
+
+const showPlayer = (show) => {
+  console.log(show)
+  document.getElementById('player').hidden = !show;
+  gridEl.hidden = show;
+  if(show){
+    homeAlbumIcon.setAttribute("href", "src/icons.svg#home-icon");
+  }
+  else{
+    homeAlbumIcon.setAttribute("href", "src/icons.svg#album-icon");
+  }
+};
+
 const homeAlbumToggle = document.getElementById('home-album-toggle');
 homeAlbumToggle.addEventListener('click', () => {
-  document.getElementById('player').hidden = true;
-  gridEl.hidden = false;
+  showPlayer(document.getElementById('player').hidden);
 })
-
-const miniTitle = document.getElementById('mini-title');
-miniTitle.addEventListener('click', () => {
-  document.getElementById('player').hidden = false;
-  gridEl.hidden = true;
-});
 
 const renderAlbums = (albums) => {
   gridEl.replaceChildren();

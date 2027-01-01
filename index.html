@@ -57,41 +57,48 @@
     </main>
   </section>
 
-  <div id="mini">
+  <div class="mini-wraper">
+    <div id="mini">
 
-    <button class="ctl" type="button" id="home-album-toggle">
-      <svg width="24" height="24" fill="currentColor">
-        <use id="home-icon" href="src/icons.svg#home-icon"></use>
-        <use id="album-icon" href="src/icons.svg#album-icon"></use>
-      </svg>
-    </button>
+      <div class="wrap column">
+        <span id="mini-title"></span>
+        <!-- <span id="mini-artist">ds</span> -->
+      </div>
 
-    <span id="mini-title"></span>
+      <div class="transport">
 
-    <div class="scrubber-wrap">
-      <input type="range" id="scrubber" min="0" max="1000" value="0" step="1">
-    </div>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="1000" value="0" step="1">
+        </div>
 
-    <div class="transport">
-      <button type="button" data-action="prev">
+        <div class="wrap">
+          <button type="button" data-action="prev">
+            <svg width="24" height="24" fill="currentColor">
+              <use href="src/icons.svg#prev-icon"></use>
+            </svg>
+          </button>
+
+          <button type="button" data-action="toggle">
+            <svg class="icon-play" width="24" height="24" fill="currentColor">
+              <use class="tgl" href="src/icons.svg#play-icon"></use>
+            </svg>
+          </button>
+
+          <button type="button" data-action="next">
+            <svg width="24" height="24" fill="currentColor">
+              <use href="src/icons.svg#next-icon"></use>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="ctl" type="button" id="home-album-toggle">
         <svg width="24" height="24" fill="currentColor">
-          <use href="src/icons.svg#prev-icon"></use>
+          <use id="home-album-icon" href="src/icons.svg#album-icon"></use>
         </svg>
       </button>
 
-      <button type="button" data-action="toggle">
-        <svg class="icon-play" width="24" height="24" fill="currentColor">
-          <use class="tgl" href="src/icons.svg#play-icon"></use>
-        </svg>
-      </button>
-
-      <button type="button" data-action="next">
-        <svg width="24" height="24" fill="currentColor">
-          <use href="src/icons.svg#next-icon"></use>
-        </svg>
-      </button>
     </div>
-
   </div>
 
   <script type="module" src="src/js/bev.js"></script>
