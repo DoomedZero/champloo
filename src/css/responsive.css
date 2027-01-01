@@ -16,6 +16,23 @@
         padding: 0.5rem 0.7rem;
     }
 
+    .grid {
+        padding-bottom: 5rem;
+    }
+
+    .mini-wraper {
+        width: 100%;
+    }
+
+    #mini {
+        margin-bottom: 0;
+    }
+
+    #mini-title {
+        max-width: 48vw;
+
+    }
+
     #player main {
         grid-template-columns: 1fr;
         gap: 32px;
@@ -29,6 +46,7 @@
         border-left: none;
         border-top: 1px solid var(--line);
         padding: 24px 0 0;
+        padding-bottom: 60px;
     }
 
     #player .cover {

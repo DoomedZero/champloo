@@ -2,8 +2,7 @@ const LIBRARY_BASE = new URL('/library/', window.location.origin);
 
 const queue = document.getElementById('queue');
 
-const coverImg = document.getElementById('cover-img');
-const coverFallback = document.getElementById('cover-fallback');
+const playerCoverImg = document.getElementById('player-cover-img');
 const trackTitle = document.getElementById('track-title');
 const trackArtist = document.getElementById('track-artist');
 
@@ -11,7 +10,7 @@ const scrubber = document.getElementById('scrubber');
 
 const audio = new Audio();
 const transportEls = document.querySelectorAll('.transport');
-const toggleUses = document.querySelectorAll('.tgl');
+const playPauseIcon = document.getElementById('play-pause-icon');
 
 const miniTitle = document.getElementById('mini-title');
 
@@ -75,17 +74,17 @@ const renderQueue = () => {
 
 const setCover = (url) => {
     if (!url) {
-        coverImg.hidden = true;
-        coverImg.removeAttribute('src');
+        playerCoverImg.hidden = true;
+        playerCoverImg.removeAttribute('src');
         return;
     }
-    coverImg.src = url;
-    coverImg.hidden = false;
+    playerCoverImg.src = url;
+    playerCoverImg.hidden = false;
 };
 
-coverImg?.addEventListener('error', () => {
-    coverImg.hidden = true;
-    coverImg.removeAttribute('src');
+playerCoverImg?.addEventListener('error', () => {
+    playerCoverImg.hidden = true;
+    playerCoverImg.removeAttribute('src');
 });
 
 const renderNowPlaying = () => {
@@ -95,24 +94,19 @@ const renderNowPlaying = () => {
         trackTitle.textContent = 'No track selected';
         miniTitle.textContent = 'No track selected';
         trackArtist.textContent = 'Pick an album from library';
-        coverFallback.textContent = 'champloo';
         setCover(null);
         return;
     }
 
     trackTitle.textContent = track.title;
     miniTitle.textContent = track.title;
-    coverFallback.textContent = track.title || 'champloo';
     trackArtist.textContent = track.artist || '';
     setCover(track.coverUrl);
 };
 
-const updateToggleButton = () => {
-
-    toggleUses.forEach((use) => {
-        const iconName = state.isPlaying ? "pause-icon" : "play-icon";
-        use.setAttribute("href", `src/icons.svg#${iconName}`);
-    })
+const updatePlayPause = () => {
+    const iconName = state.isPlaying ? "pause-icon" : "play-icon";
+    playPauseIcon.setAttribute("href", `src/icons.svg#${iconName}`);
 };
 
 const loadTrack = (index, autoplay = false) => {
@@ -131,12 +125,12 @@ const loadTrack = (index, autoplay = false) => {
     if (autoplay) {
         audio.play().catch(() => {
             state.isPlaying = false;
-            updateToggleButton();
+            updatePlayPause();
             renderQueue();
         });
     } else {
         state.isPlaying = false;
-        updateToggleButton();
+        updatePlayPause();
         renderQueue();
     }
 };
@@ -175,7 +169,7 @@ function playNext() {
 
     audio.pause();
     renderQueue();
-    updateToggleButton();
+    updatePlayPause();
 }
 
 function playPrev() {
@@ -203,13 +197,13 @@ transportEls.forEach((el) => {
 audio.addEventListener('play', () => {
     state.isPlaying = true;
     renderQueue();
-    updateToggleButton();
+    updatePlayPause();
 });
 
 audio.addEventListener('pause', () => {
     state.isPlaying = false;
     renderQueue();
-    updateToggleButton();
+    updatePlayPause();
 });
 
 audio.addEventListener('ended', playNext);

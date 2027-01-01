@@ -24,7 +24,7 @@
       <span id="library-meta" class="meta">loading</span>
     </div>
 
-    <button class="ctl" type="button" id="theme-toggle">
+    <button class="icn" type="button" id="theme-toggle">
       <svg width="24" height="24" fill="currentColor">
         <use id="theme-icon-use" href="src/icons.svg#moon-icon"></use>
       </svg>
@@ -39,8 +39,8 @@
 
       <section>
         <div class="cover">
-          <img id="cover-img">
-          <div id="cover-fallback">champloo</div>
+          <img id="player-cover-img">
+          <div id="player-cover-fallback">champloo</div>
         </div>
 
         <div class="meta">
@@ -50,7 +50,7 @@
 
       </section>
 
-      <aside>
+      <aside hidden>
         <ul class="queue" id="queue"></ul>
       </aside>
 
@@ -62,7 +62,6 @@
 
       <div class="wrap column">
         <span id="mini-title"></span>
-        <!-- <span id="mini-artist">ds</span> -->
       </div>
 
       <div class="transport">
@@ -72,19 +71,19 @@
         </div>
 
         <div class="wrap">
-          <button type="button" data-action="prev">
+          <button class="icn" type="button" data-action="prev">
             <svg width="24" height="24" fill="currentColor">
               <use href="src/icons.svg#prev-icon"></use>
             </svg>
           </button>
 
-          <button type="button" data-action="toggle">
-            <svg class="icon-play" width="24" height="24" fill="currentColor">
-              <use class="tgl" href="src/icons.svg#play-icon"></use>
+          <button class="icn" type="button" data-action="toggle">
+            <svg width="24" height="24" fill="currentColor">
+              <use id="play-pause-icon" href="src/icons.svg#play-icon"></use>
             </svg>
           </button>
 
-          <button type="button" data-action="next">
+          <button class="icn" type="button" data-action="next">
             <svg width="24" height="24" fill="currentColor">
               <use href="src/icons.svg#next-icon"></use>
             </svg>
@@ -92,11 +91,13 @@
         </div>
       </div>
 
-      <button class="ctl" type="button" id="home-album-toggle">
-        <svg width="24" height="24" fill="currentColor">
-          <use id="home-album-icon" href="src/icons.svg#album-icon"></use>
-        </svg>
-      </button>
+      <div class="wrap">
+        <button class="icn" type="button" id="home-album-toggle">
+          <svg width="24" height="24" fill="currentColor">
+            <use id="home-album-icon" href="src/icons.svg#album-icon"></use>
+          </svg>
+        </button>
+      </div>
 
     </div>
   </div>

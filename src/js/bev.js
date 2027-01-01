@@ -28,7 +28,6 @@ const openAlbumInPlayer = (index) => {
 const homeAlbumIcon = document.getElementById('home-album-icon');
 
 const showPlayer = (show) => {
-  console.log(show)
   document.getElementById('player').hidden = !show;
   gridEl.hidden = show;
   if(show){
