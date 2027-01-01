@@ -129,14 +129,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
     cursor: pointer;
-    width: 300px;
+    width: min(100%, 600px);
     overflow-x: hidden;
 }
 
 #mini-title {
   max-width: 150px;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -24,8 +24,8 @@ const openAlbumInPlayer = (index) => {
   }
 };
 
-const backBtn = document.getElementById('back-btn');
-backBtn.addEventListener('click', () => {
+const homeAlbumToggle = document.getElementById('home-album-toggle');
+homeAlbumToggle.addEventListener('click', () => {
   document.getElementById('player').hidden = true;
   gridEl.hidden = false;
 })

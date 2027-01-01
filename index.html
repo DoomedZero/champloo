@@ -37,12 +37,6 @@
   <section id="player" hidden>
     <main>
 
-      <button class="ctl" type="button" id="back-btn">
-        <svg width="24" height="24" fill="currentColor">
-          <use href="src/icons.svg#home-icon"></use>
-        </svg>
-      </button>
-
       <section>
         <div class="cover">
           <img id="cover-img">
@@ -52,30 +46,6 @@
         <div class="meta">
           <h1 id="track-title" class="track-title"></h1>
           <p id="track-artist" class="track-artist"></p>
-        </div>
-
-        <input type="range" id="scrubber" min="0" max="1000" value="0" step="1">
-
-        <div class="transport">
-
-          <button type="button" data-action="prev" aria-label="Previous track">
-            <svg width="24" height="24" fill="currentColor">
-              <use href="src/icons.svg#prev-icon"></use>
-            </svg>
-          </button>
-
-          <button type="button" data-action="toggle">
-            <svg class="icon-play" width="24" height="24" fill="currentColor">
-              <use class="tgl" href="src/icons.svg#play-icon"></use>
-            </svg>
-          </button>
-
-          <button type="button" data-action="next" aria-label="Next track">
-            <svg width="24" height="24" fill="currentColor">
-              <use href="src/icons.svg#next-icon"></use>
-            </svg>
-          </button>
-
         </div>
 
       </section>
@@ -89,7 +59,18 @@
 
   <div id="mini">
 
+    <button class="ctl" type="button" id="home-album-toggle">
+      <svg width="24" height="24" fill="currentColor">
+        <use id="home-icon" href="src/icons.svg#home-icon"></use>
+        <use id="album-icon" href="src/icons.svg#album-icon"></use>
+      </svg>
+    </button>
+
     <span id="mini-title"></span>
+
+    <div class="scrubber-wrap">
+      <input type="range" id="scrubber" min="0" max="1000" value="0" step="1">
+    </div>
 
     <div class="transport">
       <button type="button" data-action="prev">
