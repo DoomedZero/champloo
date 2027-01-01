@@ -1,0 +1,34 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: champloo-windows.zip
+            pack: 7z a ../champloo-windows.zip .
+          - os: ubuntu-22.04
+            file: champloo-linux.tar.gz
+            pack: tar -czf ../champloo-linux.tar.gz .
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --name champloo --add-data index.html:. --add-data src/css:src/css --add-data src/js:src/js --add-data src/icons.svg:src champloo.py
+      - shell: bash
+        run: |
+          mkdir out
+          cp dist/champloo* out/
+          cp -r demo out/
+          cd out && ${{ matrix.pack }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.file }}

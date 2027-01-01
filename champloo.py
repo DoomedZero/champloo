@@ -271,8 +271,12 @@ def start_server(ui_dir: Path, lib_dir: Path, port: int, open_browser: bool = Tr
 
 
 def main():
+    frozen = getattr(sys, "frozen", False)  # True inside the packaged app
     saved = json.loads(CONFIG_FILE.read_text()) if CONFIG_FILE.exists() else {}
-    default_ui = Path(saved.get("ui", Path(__file__).resolve().parent))
+    if frozen:
+        default_ui = Path(sys._MEIPASS)
+    else:
+        default_ui = Path(saved.get("ui", Path(__file__).resolve().parent))
     default_lib = Path(saved.get("lib", Path.home() / "Music/library"))
 
     parser = argparse.ArgumentParser(description="Champloo music organizer & auto-launching web server")
@@ -283,10 +287,21 @@ def main():
     parser.add_argument("--no-browser", action="store_true", help="Start server without opening a browser tab")
     parser.add_argument("--port", type=int, default=8000, help="Server port (default: 8000)")
     args = parser.parse_args()
+    
+    # double-clicked app with a "demo" folder beside it: play the demo
+    demo = Path(sys.executable).parent / "demo"
+    is_demo = frozen and len(sys.argv) == 1 and demo.is_dir()
+    if is_demo:
+        args.raw = demo
+        args.lib = demo.parent / "demo-library"
 
     ui_dir = args.ui.expanduser().resolve()
     lib_dir = args.lib.expanduser().resolve()
-    CONFIG_FILE.write_text(json.dumps({"ui": str(ui_dir), "lib": str(lib_dir)}, indent=2))
+    if not is_demo:
+        config = {**saved, "lib": str(lib_dir)}
+        if not frozen:
+            config["ui"] = str(ui_dir)
+        CONFIG_FILE.write_text(json.dumps(config, indent=2))
 
     if args.raw:
         organize_raw(args.raw.expanduser().resolve(), lib_dir)
