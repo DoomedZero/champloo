@@ -38,6 +38,17 @@ const showPlayer = (show) => {
   }
 };
 
+const showQueue = (show) => {
+  document.querySelector('#player aside').hidden = !show;
+  document.querySelector('#player main').classList.toggle('with-queue', show);
+  localStorage.setItem('queue', show ? 'open' : 'closed');
+};
+
+const queueButton = document.getElementById('queue-button');
+queueButton.addEventListener('click', () => {
+  showQueue(document.querySelector('#player aside').hidden);
+})
+
 const homeAlbumToggle = document.getElementById('home-album-toggle');
 homeAlbumToggle.addEventListener('click', () => {
   showPlayer(document.getElementById('player').hidden);

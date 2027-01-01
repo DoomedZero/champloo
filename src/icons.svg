@@ -42,4 +42,10 @@
     <circle cx="12" cy="12" r="10" mask="url(#disc-cutout)"/>
   </symbol>
 
+  <!-- Queue Icon -->
+  <symbol id="queue-icon" viewBox="0 0 24 24">
+    <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4zm12 0v-3l5 4-5 4v-3z"/>
+  </symbol>
+
+
 </svg>
