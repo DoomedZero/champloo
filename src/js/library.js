@@ -1,4 +1,4 @@
-import { setAlbums, selectAlbum } from './app.js';
+import { setAlbums, selectAlbum } from './player.js';
 
 const LIBRARY_BASE = new URL('/library/', window.location.origin);
 const MANIFEST_URL = new URL('library.json', LIBRARY_BASE);
@@ -17,8 +17,6 @@ const openAlbumInPlayer = (index) => {
     selectAlbum(index);
 
     showPlayer(true);
-    document.getElementById('player').hidden = false;
-    gridEl.hidden = true;
 
   } catch (err) {
     statusEl.textContent = err.message;
